@@ -1,0 +1,5 @@
+# Saída de ./sim-docker.sh (GHDL no Docker)
+== Testbench da FSM (VHDL-08)
+tb/tb_fsm_traffic.vhd:173:7:@2306ns:(report note): RESULT: all tests passed
+== Testbench da FSM (VHDL-93)
+tb/tb_fsm_traffic.vhd:173:7:@2306ns:(report note): RESULT: all tests passed
