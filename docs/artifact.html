@@ -1,0 +1,1263 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semáforos FSM Traffic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --bg:#F2F4F6; --paper:#FFFFFF; --ink:#14181D; --muted:#56616C; --rule:#DCE1E6; --line:#8592A0;
+  --accent:#1D5BA6; --accent-soft:#E2ECF8; --study:#7A4FB8; --study-soft:#EFE7FA; --red:#D33A2C; --ok:#1C7A4B; --bar:#EDF0F3; --code:#F1F4F7;
+  --sans:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1216; --paper:#151A20; --ink:#E6EBF0; --muted:#9AA5B1; --rule:#28313A; --line:#6F7C8A;
+    --accent:#6FA8EE; --accent-soft:#1A2B41; --study:#B391EA; --study-soft:#2A2140; --red:#EE6A5E; --ok:#5CC48E; --bar:#212931; --code:#1A2027;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1216; --paper:#151A20; --ink:#E6EBF0; --muted:#9AA5B1; --rule:#28313A; --line:#6F7C8A;
+  --accent:#6FA8EE; --accent-soft:#1A2B41; --study:#B391EA; --study-soft:#2A2140; --red:#EE6A5E; --ok:#5CC48E; --bar:#212931; --code:#1A2027;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 16px);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.6;-webkit-text-size-adjust:100%}
+.mono,code,pre{font-family:var(--mono)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+/* Cover: document control sheet */
+.cover{max-width:1120px;margin:24px auto 0;background:var(--paper);border-top:6px solid var(--red);
+  display:grid;grid-template-columns:auto 1fr;gap:8px 28px;padding:40px 40px 32px}
+.mark{font-size:44px;line-height:1;padding-top:8px}
+.kicker{margin:0 0 6px;color:var(--muted);font-size:15px;font-weight:500}
+h1{margin:0;font-weight:800;font-stretch:125%;font-size:clamp(34px,6vw,64px);line-height:1;letter-spacing:-0.01em}
+.lede{margin:16px 0 0;max-width:60ch;color:var(--muted);font-size:17px}
+.control{grid-column:1 / -1;margin:28px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line)}
+.control div{padding:10px 14px;border-right:1px solid var(--rule)}
+.control div:last-child{border-right:0}
+.control dt{font-size:12.5px;color:var(--muted)}
+.control dd{margin:2px 0 0;font-size:14.5px;font-weight:600}
+.control .ok dd{color:var(--ok)}
+
+/* Layout */
+.layout{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--paper);border-top:1px solid var(--rule)}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding:32px 16px 32px 40px;max-height:100vh;overflow:auto}
+.toc-h{margin:0 0 10px;font-weight:700;font-size:14px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:flex;gap:10px;padding:5px 0;color:var(--muted);text-decoration:none;font-size:14px;line-height:1.35}
+.toc a:hover,.toc a.on{color:var(--ink)}
+.toc a.on .n{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.n{flex:none;display:inline-grid;place-items:center;min-width:22px;height:22px;border:1px solid var(--line);font-size:12px;font-weight:700;font-family:var(--mono)}
+main{padding:16px 40px 48px;min-width:0;max-width:820px}
+section{padding:24px 0 8px;border-bottom:1px solid var(--rule)}
+section:last-child{border-bottom:0}
+h2{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:750;font-stretch:112%;margin:8px 0 12px;line-height:1.2}
+h2 .n{min-width:30px;height:30px;font-size:14px;background:var(--red);border-color:var(--red);color:#fff}
+h3{font-size:18px;font-weight:700;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+
+/* Tables */
+.tw{overflow-x:auto;margin:8px 0 18px;border:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.45}
+th{text-align:left;font-weight:700;background:var(--bar);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--rule);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+table.kv td:first-child{font-weight:600;width:34%}
+.id{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--accent);white-space:nowrap}
+td code,p code,li code,aside code{font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px}
+.na{color:var(--muted)}
+.st{display:block;margin-top:6px;font:700 13px var(--sans);color:var(--ok);background:var(--paper);border:1px solid currentColor;border-radius:3px;padding:3px 6px;cursor:pointer}
+.st[data-v="reprovado"]{color:var(--red)}
+.st[data-v="pendente"]{color:var(--muted)}
+.st:disabled{cursor:default;opacity:1;appearance:none;-webkit-appearance:none;padding:1px 6px;width:auto}
+.st option{color:var(--ink);background:var(--paper)}
+.st-note{font-size:14px;color:var(--muted)}
+.control .warn dd{color:var(--red)}
+
+/* Figures */
+.fig{margin:16px 0 22px}
+.fig img{display:block;max-width:100%;height:auto;border:1px solid var(--rule);background:#fff}
+.fig figcaption{margin-top:8px;font-size:13.5px;color:var(--muted)}
+.diagram{border:1px solid var(--rule);padding:12px;overflow-x:auto}
+.dia{display:block;width:100%;min-width:560px;height:auto;font-family:var(--sans)}
+.dia .mono{font-family:var(--mono)}
+
+/* Code */
+.code{margin:12px 0 18px;border:1px solid var(--rule);background:var(--code)}
+.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:13px;font-weight:600}
+.copy{font:600 12.5px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:4px 10px;border-radius:3px;cursor:pointer}
+.copy:hover{border-color:var(--ink)}
+.copy.done{color:var(--ok);border-color:var(--ok)}
+pre{margin:0;padding:14px;overflow-x:auto;font-size:13px;line-height:1.55}
+
+.note{border-left:4px solid var(--red);background:var(--bar);padding:12px 16px;margin:8px 0 18px;max-width:72ch;font-size:15.5px}
+
+/* Checklist */
+.checklist{list-style:none;padding:0;margin:8px 0 8px;border:1px solid var(--rule)}
+.checklist li{border-top:1px solid var(--rule)}
+.checklist li:first-child{border-top:0}
+.checklist label{display:flex;gap:12px;padding:12px 14px;cursor:pointer;align-items:flex-start}
+.checklist input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.checklist input:checked + .ck{color:var(--muted)}
+.progress{font-weight:600}
+
+footer{max-width:1120px;margin:0 auto 32px;padding:16px 40px;color:var(--muted);font-size:13px;background:var(--paper);border-top:1px solid var(--rule)}
+footer p{margin:0}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:static;max-height:none;padding:20px 20px 0;border-bottom:1px solid var(--rule)}
+  .toc ol{columns:2;column-gap:16px}
+  main{padding:8px 20px 40px}
+  .cover{padding:28px 20px 24px;margin-top:0;gap:8px 16px}
+  .control{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .control div{border-bottom:1px solid var(--rule)}
+  footer{padding:16px 20px;margin-bottom:0}
+}
+@media (max-width:520px){
+  .mark{font-size:32px}
+  .toc ol{columns:1}
+  .control{grid-template-columns:1fr}
+  .control div{border-right:0}
+  body{font-size:16px}
+}
+
+/* Estudos */
+.sub{color:var(--muted);margin-top:-4px}
+.study{list-style:none;padding:0;margin:8px 0 20px;border:1px solid var(--rule);counter-reset:st}
+.study li{padding:14px 16px;border-top:1px solid var(--rule)}
+.study li:first-child{border-top:0}
+.study li p{margin:0 0 8px;font-size:15.5px}
+.st-head label{display:flex;gap:10px;align-items:center;cursor:pointer;margin-bottom:6px}
+.st-head input{width:18px;height:18px;flex:none;accent-color:var(--ok)}
+.st-t{font-weight:700;font-size:16.5px}
+.st-head input:checked + .st-t{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.work{color:var(--ink)}
+.study details{margin-top:4px;border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+.study summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--accent)}
+.study details p{margin:6px 0 0}
+
+/* Glossário */
+.filter{display:flex;flex-direction:column;gap:4px;margin:4px 0 14px;max-width:420px;font-size:14px;font-weight:600}
+.filter input{font:16px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:8px 10px}
+.gloss{margin:0 0 16px;border:1px solid var(--rule)}
+.term{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 16px;padding:10px 14px;border-top:1px solid var(--rule)}
+.term:first-child{border-top:0}
+.term dt{font-weight:700}
+.term dd{margin:0}
+.term dd p{margin:0;font-size:15px}
+.term .ex{margin-top:4px;color:var(--muted);font-size:14px}
+@media (max-width:520px){.term{grid-template-columns:1fr}}
+.term[hidden]{display:none}
+
+.sim-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.sim-ctl .copy{font-size:13.5px;padding:6px 12px}
+.sim-ctl .copy:disabled{opacity:.45;cursor:not-allowed}
+.sim-run[aria-pressed="true"]{color:var(--ok);border-color:var(--ok)}
+.sim-mode{font-size:14px;color:var(--muted)}
+.tl-anim{padding:20px 16px 12px}
+.tl-poles{display:flex;justify-content:center;gap:clamp(16px,6vw,44px)}
+.tl-pole{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tl-box{background:#15171a;border:1px solid #3a3d42;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:9px}
+.tl-lamp{width:36px;height:36px;border-radius:50%;background:#2a2d31;transition:background .2s}
+.tl-lamp.r.on{background:#E5484D}.tl-lamp.y.on{background:#F2A623}.tl-lamp.g.on{background:#30A46C}
+@media (prefers-reduced-motion:reduce){.tl-lamp{transition:none}}
+.tl-name{font-size:14px;color:var(--muted)}
+.tl-desc{text-align:center;margin:14px auto 8px;font-weight:600}
+.tl-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tl-pill{font:12px var(--mono);padding:3px 9px;border:1px solid var(--rule);border-radius:999px;color:var(--muted)}
+.tl-pill.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.tl-anim .sim-ctl{justify-content:center}
+.board .btn-rst,.board .btn-step,.board .sw-run{cursor:pointer}
+.board .led{transition:fill-opacity .2s}
+.board .sw0-knob{transition:y .15s}
+@media (prefers-reduced-motion:reduce){.board .led,.board .sw0-knob{transition:none}}
+.board{min-width:640px}
+
+.arq-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.arq-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.arq-desc{font-size:15px;min-height:2.9em;margin:0 0 8px}
+.arq g[data-p]{transition:opacity .2s}
+.arq.focus g[data-p]:not(.on){opacity:.15}
+@media (prefers-reduced-motion:reduce){.arq g[data-p]{transition:none}}
+.arq-list{list-style:none;padding:0;margin:8px 0 18px;border:1px solid var(--rule)}
+.arq-list li{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--rule)}
+.arq-list li:first-child{border-top:0}
+.arq-list p{margin:4px 0 0;font-size:15.5px}
+.arq-n{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 12.5px var(--mono);margin-top:1px}
+.arq-file{font:12.5px var(--mono);color:var(--muted)}
+
+.lc{display:inline-flex;align-items:center;gap:6px}
+.lc::before{content:"";width:10px;height:10px;border-radius:50%;flex:none}
+.lc.g::before{background:#2E8B57}.lc.y::before{background:#E0A020}.lc.r::before{background:#D33A2C}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="mark" aria-hidden="true">🚦</div>
+  <div class="cover-text">
+    <p class="kicker">Documento de projeto e verificação</p>
+    <h1>Controle de semáforos com máquina de estados</h1>
+    <p class="lede">Máquina de estados em VHDL que controla três semáforos de um cruzamento, com inicialização segura e 1 segundo por estado, prototipada na Boolean Board.</p>
+  </div>
+  <dl class="control">
+    <div><dt>Projeto</dt><dd class="mono">fsm-traffic</dd></div>
+    <div><dt>Documento</dt><dd class="mono">FSM-TRAFFIC-DPV-001</dd></div>
+    <div><dt>Autor</dt><dd>Pedro Henrique Fernandes dos Santos</dd></div>
+    <div><dt>Apresentação</dt><dd>até 04/12/2026</dd></div>
+    <div class="ok"><dt>Simulação</dt><dd id="cov">10 de 10 testes aprovados</dd></div>
+  </dl>
+</header>
+<div class="layout">
+<nav class="toc" aria-label="Sumário"><p class="toc-h">Sumário</p><ol><li><a href="#descricao"><span class="n">1</span>Descrição</a></li><li><a href="#requisitos"><span class="n">2</span>Requisitos</a></li><li><a href="#arquitetura"><span class="n">3</span>Arquitetura</a></li><li><a href="#decisoes"><span class="n">4</span>Decisões de projeto</a></li><li><a href="#codigo"><span class="n">5</span>Código-fonte</a></li><li><a href="#verificacao"><span class="n">6</span>Plano de verificação</a></li><li><a href="#rastreabilidade"><span class="n">7</span>Matriz de rastreabilidade</a></li><li><a href="#fpga"><span class="n">8</span>Teste na FPGA</a></li><li><a href="#cronograma"><span class="n">9</span>Cronograma e riscos</a></li><li><a href="#estudos"><span class="n">10</span>Estudos</a></li><li><a href="#glossario"><span class="n">11</span>Glossário</a></li></ol></nav>
+<main>
+
+<section><h2 id="descricao"><span class="n">1</span>Descrição</h2>
+<p>O sistema controla três semáforos de um cruzamento com uma única máquina de estados em VHDL. Só um semáforo fica aberto (verde ou amarelo) de cada vez, cada estado dura 1 segundo, e ao ligar ou no reset todos ficam em vermelho. Como extra, o ciclo pode ser pausado e avançado passo a passo, para a demonstração.</p>
+<h3 id="placa">Boolean Board interativa</h3>
+<p>Em destaque, só o que o projeto usa: o reset (BTN0), o passo (BTN1), o Run/Pause (SW0), o clock e três grupos de LEDs, na ordem 1, 2, 3 da esquerda para a direita. Os LEDs da placa têm uma cor só: a posição no grupo indica a cor do semáforo. Use os controles ou clique nos próprios botões e no SW0 do desenho. A simulação começa pausada, como a placa com o SW0 desligado.</p>
+<div class="sim-ctl"><button type="button" class="copy sim-run" aria-pressed="false">Run (SW0)</button><button type="button" class="copy sim-step">Passo (BTN1)</button><button type="button" class="copy sim-rst">Reset (BTN0)</button><span class="sim-mode" aria-live="polite">Pausado: avance com o passo</span></div>
+<figure class="fig diagram"><svg class="dia board" viewBox="0 0 760 470" role="img" aria-label="Mapa da Boolean Board com os pinos usados pelo fsm-traffic: clock F14, BTN0 reset em J2, BTN1 passo em J5, SW0 run em V2 e LEDs em três grupos">
+<rect x="10" y="10" width="740" height="450" rx="16" fill="#0E0F11" stroke="#000000" stroke-width="3"/>
+<circle cx="30" cy="30" r="7" fill="#000000" stroke="#6A6F76"/>
+<circle cx="730" cy="30" r="7" fill="#000000" stroke="#6A6F76"/>
+<circle cx="30" cy="440" r="7" fill="#000000" stroke="#6A6F76"/>
+<circle cx="730" cy="440" r="7" fill="#000000" stroke="#6A6F76"/>
+<rect x="54" y="22" width="92" height="34" rx="3" fill="#1C1E21" stroke="#5B6068"/>
+<text x="100.0" y="39.0" text-anchor="middle" font-size="10.5" fill="#F4F4F4">USB</text>
+<text x="100.0" y="52.0" text-anchor="middle" font-size="9.5" fill="#A3A8AE">programação</text>
+<rect x="160" y="22" width="72" height="34" rx="3" fill="#1C1E21" stroke="#5B6068"/>
+<text x="196.0" y="43.0" text-anchor="middle" font-size="10.5" fill="#F4F4F4">HDMI</text>
+<rect x="246" y="22" width="72" height="34" rx="3" fill="#1C1E21" stroke="#5B6068"/>
+<text x="282.0" y="43.0" text-anchor="middle" font-size="10.5" fill="#F4F4F4">HDMI</text>
+<rect x="22" y="110" width="34" height="120" rx="3" fill="#17191C" stroke="#5B6068"/>
+<text x="39.0" y="174.0" text-anchor="middle" font-size="10.5" fill="#F4F4F4">PMOD</text>
+<rect x="704" y="110" width="34" height="120" rx="3" fill="#17191C" stroke="#5B6068"/>
+<text x="721.0" y="174.0" text-anchor="middle" font-size="10.5" fill="#F4F4F4">PMOD</text>
+<rect x="470" y="30" width="232" height="64" rx="4" fill="#050505" stroke="#5B6068"/>
+<text x="492" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="519" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="546" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="573" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="606" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="633" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="660" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="687" y="76" text-anchor="middle" font-size="34" font-family="var(--mono)" fill="#3a2422">8</text>
+<text x="586" y="108" text-anchor="middle" font-size="10" fill="#A3A8AE">displays de 7 segmentos (não usados)</text>
+<rect x="290" y="112" width="170" height="122" rx="6" fill="#26282C" stroke="#8C9198" stroke-width="1.5"/>
+<text x="375" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#F4F4F4">AMD Spartan-7</text>
+<text x="375" y="172" text-anchor="middle" font-size="11.5" fill="#F4F4F4" font-family="var(--mono)">XC7S50-CSGA324</text>
+<text x="375" y="196" text-anchor="middle" font-size="10.5" fill="#A3A8AE">top-level:</text>
+<text x="375" y="212" text-anchor="middle" font-size="11.5" fill="#9fd3ff" font-family="var(--mono)">fsm_traffic</text>
+<rect x="180" y="150" width="70" height="40" rx="4" fill="#1C1E21" stroke="#9fd3ff" stroke-width="1.5"/>
+<text x="215" y="167" text-anchor="middle" font-size="10.5" fill="#F4F4F4">Oscilador</text>
+<text x="215" y="181" text-anchor="middle" font-size="10" fill="#A3A8AE">100 MHz</text>
+<path d="M250 170H288" stroke="#9fd3ff" stroke-width="1.5" fill="none"/>
+<text x="269" y="163" text-anchor="middle" font-size="10" fill="#9fd3ff" font-family="var(--mono)">clk</text>
+<text x="269" y="186" text-anchor="middle" font-size="10" fill="#9fd3ff" font-family="var(--mono)" font-weight="700">F14</text>
+<text x="586" y="140" text-anchor="middle" font-size="10.5" fill="#A3A8AE">botões</text>
+<g class="btn btn-rst" role="button" tabindex="0" aria-label="BTN0, reset">
+<rect x="500" y="150" width="34" height="34" rx="5" fill="#1C1E21" stroke="#FF8A80" stroke-width="2"/>
+<circle cx="517" cy="167" r="10" fill="#c9433a"/>
+</g>
+<text x="517" y="198" text-anchor="middle" font-size="10" fill="#F4F4F4">BTN0</text>
+<text x="517" y="211" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="#FF8A80" font-weight="700">J2</text>
+<text x="517" y="226" text-anchor="middle" font-size="10" fill="#FF8A80" font-family="var(--mono)">rst</text>
+<g class="btn btn-step" role="button" tabindex="0" aria-label="BTN1, passo">
+<rect x="546" y="150" width="34" height="34" rx="5" fill="#1C1E21" stroke="#FFC66B" stroke-width="2"/>
+<circle cx="563" cy="167" r="10" fill="#c98a1e"/>
+</g>
+<text x="563" y="198" text-anchor="middle" font-size="10" fill="#F4F4F4">BTN1</text>
+<text x="563" y="211" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="#FFC66B" font-weight="700">J5</text>
+<text x="563" y="226" text-anchor="middle" font-size="10" fill="#FFC66B" font-family="var(--mono)">step</text>
+<g class="btn">
+<rect x="592" y="150" width="34" height="34" rx="5" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<circle cx="609" cy="167" r="10" fill="#3A3D42"/>
+</g>
+<text x="609" y="198" text-anchor="middle" font-size="10" fill="#A3A8AE">BTN2</text>
+<text x="609" y="211" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">H2</text>
+<g class="btn">
+<rect x="638" y="150" width="34" height="34" rx="5" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<circle cx="655" cy="167" r="10" fill="#3A3D42"/>
+</g>
+<text x="655" y="198" text-anchor="middle" font-size="10" fill="#A3A8AE">BTN3</text>
+<text x="655" y="211" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">J1</text>
+<text x="40" y="256" font-size="10.5" fill="#A3A8AE">LEDs</text>
+<text x="696" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD0</text>
+<rect class="led" data-led="0" x="687" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="696" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">G1</text>
+<circle cx="696" cy="319" r="3.5" fill="#FF5A4E"/>
+<text x="654" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD1</text>
+<rect class="led" data-led="1" x="645" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="654" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">G2</text>
+<circle cx="654" cy="319" r="3.5" fill="#F5C542"/>
+<text x="612" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD2</text>
+<rect class="led" data-led="2" x="603" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="612" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">F1</text>
+<circle cx="612" cy="319" r="3.5" fill="#3BD16F"/>
+<text x="570" y="276" text-anchor="middle" font-size="9.5" fill="#A3A8AE">LD3</text>
+<rect x="561" y="283" width="18" height="10" rx="2" fill="#1C1E21" stroke="#5B6068"/>
+<text x="570" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">F2</text>
+<text x="528" y="276" text-anchor="middle" font-size="9.5" fill="#A3A8AE">LD4</text>
+<rect x="519" y="283" width="18" height="10" rx="2" fill="#1C1E21" stroke="#5B6068"/>
+<text x="528" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">E1</text>
+<text x="486" y="276" text-anchor="middle" font-size="9.5" fill="#A3A8AE">LD5</text>
+<rect x="477" y="283" width="18" height="10" rx="2" fill="#1C1E21" stroke="#5B6068"/>
+<text x="486" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">E2</text>
+<text x="444" y="276" text-anchor="middle" font-size="9.5" fill="#A3A8AE">LD6</text>
+<rect x="435" y="283" width="18" height="10" rx="2" fill="#1C1E21" stroke="#5B6068"/>
+<text x="444" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">E3</text>
+<text x="402" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD7</text>
+<rect class="led" data-led="7" x="393" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="402" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">E5</text>
+<circle cx="402" cy="319" r="3.5" fill="#FF5A4E"/>
+<text x="360" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD8</text>
+<rect class="led" data-led="8" x="351" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="360" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">E6</text>
+<circle cx="360" cy="319" r="3.5" fill="#F5C542"/>
+<text x="318" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD9</text>
+<rect class="led" data-led="9" x="309" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="318" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">C3</text>
+<circle cx="318" cy="319" r="3.5" fill="#3BD16F"/>
+<text x="276" y="276" text-anchor="middle" font-size="9.5" fill="#A3A8AE">LD10</text>
+<rect x="267" y="283" width="18" height="10" rx="2" fill="#1C1E21" stroke="#5B6068"/>
+<text x="276" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">B2</text>
+<text x="234" y="276" text-anchor="middle" font-size="9.5" fill="#A3A8AE">LD11</text>
+<rect x="225" y="283" width="18" height="10" rx="2" fill="#1C1E21" stroke="#5B6068"/>
+<text x="234" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">A2</text>
+<text x="192" y="276" text-anchor="middle" font-size="9.5" fill="#A3A8AE">LD12</text>
+<rect x="183" y="283" width="18" height="10" rx="2" fill="#1C1E21" stroke="#5B6068"/>
+<text x="192" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">B3</text>
+<text x="150" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD13</text>
+<rect class="led" data-led="13" x="141" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="150" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">A3</text>
+<circle cx="150" cy="319" r="3.5" fill="#FF5A4E"/>
+<text x="108" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD14</text>
+<rect class="led" data-led="14" x="99" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="108" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">B4</text>
+<circle cx="108" cy="319" r="3.5" fill="#F5C542"/>
+<text x="66" y="276" text-anchor="middle" font-size="9.5" fill="#F4F4F4">LD15</text>
+<rect class="led" data-led="15" x="57" y="283" width="18" height="10" rx="2" fill="#FFF4D6" fill-opacity="0.15" stroke="#C9CCD0" stroke-width="1.2"/>
+<text x="66" y="307" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#F4F4F4" font-weight="700">A4</text>
+<circle cx="66" cy="319" r="3.5" fill="#3BD16F"/>
+<text x="80" y="256" font-size="9.5" fill="#A3A8AE">(cor única; a posição indica a função:</text>
+<circle cx="258" cy="252.5" r="3.5" fill="#3BD16F"/>
+<text x="265" y="256" font-size="9.5" fill="#F4F4F4">verde</text>
+<circle cx="318" cy="252.5" r="3.5" fill="#F5C542"/>
+<text x="325" y="256" font-size="9.5" fill="#F4F4F4">amarelo</text>
+<circle cx="378" cy="252.5" r="3.5" fill="#FF5A4E"/>
+<text x="385" y="256" font-size="9.5" fill="#F4F4F4">vermelho)</text>
+<path d="M54 330V336H162V330" fill="none" stroke="#F4F4F4" stroke-width="1"/>
+<text x="108.0" y="349" text-anchor="middle" font-size="10.5" fill="#F4F4F4">semáforo 1 <tspan fill="#A3A8AE" font-family="var(--mono)" font-size="9.5">led[2:0]</tspan></text>
+<path d="M306 330V336H414V330" fill="none" stroke="#F4F4F4" stroke-width="1"/>
+<text x="360.0" y="349" text-anchor="middle" font-size="10.5" fill="#F4F4F4">semáforo 2 <tspan fill="#A3A8AE" font-family="var(--mono)" font-size="9.5">led[5:3]</tspan></text>
+<path d="M600 330V336H708V330" fill="none" stroke="#F4F4F4" stroke-width="1"/>
+<text x="654.0" y="349" text-anchor="middle" font-size="10.5" fill="#F4F4F4">semáforo 3 <tspan fill="#A3A8AE" font-family="var(--mono)" font-size="9.5">led[8:6]</tspan></text>
+<g class="sw-run" role="button" tabindex="0" aria-label="SW0, run e pausa">
+<rect x="688" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#7EE2A8" stroke-width="2"/>
+<rect class="sw0-knob" x="691" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+</g>
+<text x="696" y="418" text-anchor="middle" font-size="9" fill="#F4F4F4">SW0</text>
+<text x="696" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#7EE2A8" font-weight="700">V2</text>
+<text x="696" y="444" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="#7EE2A8">run</text>
+<rect x="646" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="649" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="654" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW1</text>
+<text x="654" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">U2</text>
+<rect x="604" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="607" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="612" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW2</text>
+<text x="612" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">U1</text>
+<rect x="562" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="565" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="570" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW3</text>
+<text x="570" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">T2</text>
+<rect x="520" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="523" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="528" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW4</text>
+<text x="528" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">T1</text>
+<rect x="478" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="481" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="486" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW5</text>
+<text x="486" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">R2</text>
+<rect x="436" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="439" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="444" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW6</text>
+<text x="444" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">R1</text>
+<rect x="394" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="397" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="402" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW7</text>
+<text x="402" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">P2</text>
+<rect x="352" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="355" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="360" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW8</text>
+<text x="360" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">P1</text>
+<rect x="310" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="313" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="318" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW9</text>
+<text x="318" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">N2</text>
+<rect x="268" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="271" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="276" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW10</text>
+<text x="276" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">N1</text>
+<rect x="226" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="229" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="234" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW11</text>
+<text x="234" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">M2</text>
+<rect x="184" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="187" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="192" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW12</text>
+<text x="192" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">M1</text>
+<rect x="142" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="145" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="150" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW13</text>
+<text x="150" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">L1</text>
+<rect x="100" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="103" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="108" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW14</text>
+<text x="108" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">K2</text>
+<rect x="58" y="376" width="16" height="28" rx="3" fill="#1C1E21" stroke="#5B6068" stroke-width="1"/>
+<rect x="61" y="391" width="10" height="10" rx="2" fill="#C9CCD0"/>
+<text x="66" y="418" text-anchor="middle" font-size="9" fill="#A3A8AE">SW15</text>
+<text x="66" y="430" text-anchor="middle" font-size="9" font-family="var(--mono)" fill="#A3A8AE" font-weight="400">K1</text>
+<text x="40" y="368" font-size="10.5" fill="#A3A8AE">switches (só o SW0 é usado)</text>
+</svg><p class="tl-desc" id="tl-desc"></p><div class="tl-pills"><span class="tl-pill" data-k="0">SAFE</span><span class="tl-pill" data-k="1">L1_GREEN</span><span class="tl-pill" data-k="2">L1_YELLOW</span><span class="tl-pill" data-k="3">L2_GREEN</span><span class="tl-pill" data-k="4">L2_YELLOW</span><span class="tl-pill" data-k="5">L3_GREEN</span><span class="tl-pill" data-k="6">L3_YELLOW</span></div><figcaption>Esquema da placa com as posições aproximadas dos periféricos. Os nomes e pinos seguem o padrão da Boolean Board; confira a ordem dos LEDs na serigrafia da placa.</figcaption></figure>
+<div class="tw"><table class="kv"><thead><tr><th scope="col">Item</th><th scope="col">Valor</th></tr></thead><tbody><tr><td>Disciplina</td><td>Trabalho do 4º bimestre, opção 1 (10 pontos)</td></tr><tr><td>Grupo</td><td>Até duas pessoas</td></tr><tr><td>Apresentação</td><td>Até 04/12/2026, com até 10 minutos</td></tr><tr><td>Entrega</td><td>Código VHDL comentado e link do vídeo, com os integrantes aparecendo</td></tr><tr><td>Plataforma</td><td>Boolean Board (AMD Spartan-7), clock de 100 MHz</td></tr><tr><td>Simulação</td><td>GHDL + GTKWave (Ubuntu)</td></tr><tr><td>Implementação e build</td><td>Vivado, no laboratório</td></tr><tr><td>Controles</td><td>BTN0: reset · SW0: run/pause · BTN1: passo</td></tr><tr><td>Saída</td><td>9 LEDs da placa, 3 por semáforo</td></tr></tbody></table></div>
+<aside class="note"><strong>Estrutura da aula.</strong> O enunciado exige que a máquina siga exatamente a estrutura vista em aula. O código da seção 5 usa o formato clássico de dois processos, mas deve ser comparado com o exemplo da disciplina e ajustado antes do laboratório (R-01).</aside>
+</section>
+
+<section><h2 id="requisitos"><span class="n">2</span>Requisitos</h2>
+<p>São 12 requisitos: 11 derivados do enunciado e 1 extra do projeto (REQ-12). Cada um tem verificação definida na seção 7.</p>
+<div class="tw"><table class=""><thead><tr><th scope="col">ID</th><th scope="col">Requisito</th><th scope="col">Origem</th></tr></thead><tbody><tr><td><span class="id">REQ-01</span></td><td>O cruzamento tem 3 semáforos, cada um com verde, amarelo e vermelho</td><td>Descrição técnica, item 1</td></tr><tr><td><span class="id">REQ-02</span></td><td>Cada semáforo segue a sequência verde, amarelo, vermelho</td><td>Descrição técnica, item 2</td></tr><tr><td><span class="id">REQ-03</span></td><td>Só um semáforo pode estar verde ou amarelo por vez; os outros ficam vermelhos</td><td>Descrição técnica, item 2</td></tr><tr><td><span class="id">REQ-04</span></td><td>Ao inicializar e no reset, o sistema entra numa condição de segurança</td><td>Objetivo e item 3</td></tr><tr><td><span class="id">REQ-05</span></td><td>O controle é feito por uma única máquina de estados centralizada</td><td>Requisitos, item 1</td></tr><tr><td><span class="id">REQ-06</span></td><td>A máquina tem parte síncrona e parte combinacional separadas, no formato visto em aula</td><td>Requisitos, item 1</td></tr><tr><td><span class="id">REQ-07</span></td><td>O tempo em cada estado é de 1 segundo</td><td>Requisitos, item 1</td></tr><tr><td><span class="id">REQ-08</span></td><td>O circuito é programado e funciona na FPGA</td><td>Critérios de avaliação</td></tr><tr><td><span class="id">REQ-09</span></td><td>O código VHDL é entregue comentado</td><td>Entrega</td></tr><tr><td><span class="id">REQ-10</span></td><td>Vídeo de até 10 min com diagrama de estados, funcionamento na FPGA e escolhas de projeto, com os dois integrantes aparecendo</td><td>Documentação e entrega</td></tr><tr><td><span class="id">REQ-11</span></td><td>Apresentação de até 10 min, até 04/12/2026</td><td>Objetivo e critérios</td></tr><tr><td><span class="id">REQ-12</span></td><td>Run/Pause e passo a passo: pausar o ciclo automático e avançar um estado por aperto</td><td>Extra do projeto, para a demonstração</td></tr></tbody></table></div>
+<h3>Interface do top-level</h3>
+<div class="tw"><table class=""><thead><tr><th scope="col">Porta</th><th scope="col">Direção</th><th scope="col">Largura</th><th scope="col">Função</th></tr></thead><tbody><tr><td><code>clk</code></td><td>entrada</td><td>1 bit</td><td>Clock de 100 MHz da placa</td></tr><tr><td><code>rst</code></td><td>entrada</td><td>1 bit</td><td>Botão de reset (vai ao estado seguro)</td></tr><tr><td><code>run</code></td><td>entrada</td><td>1 bit</td><td>Switch: 1 roda sozinho, 0 pausa</td></tr><tr><td><code>step</code></td><td>entrada</td><td>1 bit</td><td>Botão: avança um estado quando pausado</td></tr><tr><td><code>led</code></td><td>saída</td><td>9 bits</td><td>3 LEDs por semáforo: verde, amarelo, vermelho</td></tr></tbody></table></div>
+</section>
+
+<section><h2 id="arquitetura"><span class="n">3</span>Arquitetura</h2>
+<p>O circuito tem quatro etapas: as entradas chegam, são tratadas, um multiplexador escolhe o que faz a máquina avançar, e a máquina acende os LEDs. Use os botões para destacar o caminho de cada modo.</p>
+<div class="arq-ctl" role="group" aria-label="Destacar um caminho no diagrama"><button type="button" class="copy arq-btn" data-show="all" aria-pressed="true">Ver tudo</button><button type="button" class="copy arq-btn" data-show="auto" aria-pressed="false">Modo automático</button><button type="button" class="copy arq-btn" data-show="step" aria-pressed="false">Passo a passo</button><button type="button" class="copy arq-btn" data-show="rst" aria-pressed="false">Reset</button></div><p class="arq-desc" aria-live="polite">Visão geral: cada número é explicado logo abaixo do desenho.</p>
+<figure class="fig diagram"><svg class="dia arq" viewBox="0 0 760 370" role="img" aria-label="Arquitetura: divisor de clock, sincronizador do switch, tratamento do botão, seleção do tick e máquina de estados"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs><text x="42" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted)">Entradas</text><text x="190" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted)">Tratamento</text><text x="390" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted)">Multiplexador</text><text x="615" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--muted)">Máquina de estados</text><line x1="20" x2="740" y1="42" y2="42" stroke="var(--rule)"/><g data-p="auto"><text x="20" y="94" font-size="13" fill="var(--ink)" class="mono">clk</text><text x="20" y="109" font-size="10.5" fill="var(--muted)">oscilador</text><path d="M66 90H108" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><rect x="110" y="65" width="160" height="50" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="1.4"/><text x="190.0" y="87.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Divisor de clock</text><text x="190.0" y="104.0" text-anchor="middle" font-size="11" fill="var(--muted)">pulso a cada 1 s</text><circle cx="110" cy="65" r="10" fill="var(--red)"/><text x="110" y="69" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text></g><g data-p="step"><text x="20" y="174" font-size="13" fill="var(--ink)" class="mono">step</text><text x="20" y="189" font-size="10.5" fill="var(--muted)">BTN1</text><path d="M66 170H108" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><rect x="110" y="145" width="160" height="50" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="1.4"/><text x="190.0" y="167.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Debounce e borda</text><text x="190.0" y="184.0" text-anchor="middle" font-size="11" fill="var(--muted)">1 pulso por aperto</text><circle cx="110" cy="145" r="10" fill="var(--red)"/><text x="110" y="149" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">2</text></g><g data-p="auto step"><text x="20" y="254" font-size="13" fill="var(--ink)" class="mono">run</text><text x="20" y="269" font-size="10.5" fill="var(--muted)">SW0</text><path d="M66 250H108" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><rect x="110" y="225" width="160" height="50" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="1.4"/><text x="190.0" y="247.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Sincronizador</text><text x="190.0" y="264.0" text-anchor="middle" font-size="11" fill="var(--muted)">alinha o switch ao clock</text><circle cx="110" cy="225" r="10" fill="var(--red)"/><text x="110" y="229" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">3</text></g><g data-p="auto"><path d="M270 90H338" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><text x="304" y="83" text-anchor="middle" font-size="9.5" fill="var(--muted)" class="mono">sec_tick</text></g><g data-p="step"><path d="M270 170H338" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><text x="304" y="163" text-anchor="middle" font-size="9.5" fill="var(--muted)" class="mono">step_pulse</text></g><g data-p="auto step"><path d="M270 250H380V184" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><text x="325" y="243" text-anchor="middle" font-size="9.5" fill="var(--muted)" class="mono">run_sync</text><text x="388" y="222" text-anchor="start" font-size="9.5" fill="var(--muted)" class="mono">seleção</text></g><g data-p="auto step"><path d="M340 70L420 95V165L340 190Z" fill="var(--bar)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="340" cy="70" r="10" fill="var(--red)"/><text x="340" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">4</text><text x="350" y="94" font-size="11" font-weight="700" fill="var(--ink)" class="mono">1</text><text x="350" y="174" font-size="11" font-weight="700" fill="var(--ink)" class="mono">0</text><text x="384" y="127" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">MUX</text><text x="384" y="141" text-anchor="middle" font-size="10.5" fill="var(--muted)">2:1</text><path d="M420 130H493" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><text x="456" y="123" text-anchor="middle" font-size="9.5" fill="var(--muted)" class="mono">tick</text></g><g data-p="auto step"><rect x="495" y="65" width="240" height="210" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="615" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Moore: cores dependem só do estado</text><rect x="512" y="98" width="206" height="54" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="1"/><text x="615.0" y="122.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Parte combinacional</text><text x="615.0" y="139.0" text-anchor="middle" font-size="11" fill="var(--muted)">decide o próximo estado e as cores</text><circle cx="512" cy="98" r="10" fill="var(--red)"/><text x="512" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">5</text><g fill="none" stroke="var(--accent)" stroke-width="1.3"><path d="M548 152V194" marker-end="url(#ar)"/><path d="M682 196V154" marker-end="url(#ar)"/></g><text x="555" y="178" font-size="9.5" fill="var(--muted)" class="mono">next_state</text><text x="675" y="178" text-anchor="end" font-size="9.5" fill="var(--muted)" class="mono">state</text></g><g data-p="auto step rst"><rect x="512" y="196" width="206" height="54" rx="4" fill="var(--paper)" stroke="var(--line)" stroke-width="1"/><text x="615.0" y="220.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Parte síncrona</text><text x="615.0" y="237.0" text-anchor="middle" font-size="11" fill="var(--muted)">guarda o estado no clock</text><circle cx="512" cy="196" r="10" fill="var(--red)"/><text x="512" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">6</text><path d="M615 275V300" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/><circle cx="568" cy="318" r="10" fill="var(--red)"/><text x="568" y="322" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">7</text><text x="618" y="322" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">9 LEDs</text><text x="615" y="338" text-anchor="middle" font-size="10.5" fill="var(--muted)">3 por semáforo</text></g><g data-p="rst"><text x="20" y="324" font-size="13" fill="var(--ink)" class="mono">rst</text><text x="20" y="339" font-size="10.5" fill="var(--muted)">BTN0</text><path d="M66 320H478V223H510" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ar)"/><text x="270" y="312" text-anchor="middle" font-size="10.5" fill="var(--red)">vai direto para o estado SAFE, sem esperar o clock</text></g><text x="20" y="362" font-size="10.5" fill="var(--muted)">O clock de 100 MHz chega a todos os blocos. O rst também zera os blocos de tratamento.</text></svg><figcaption>Arquitetura implementada. Os números correspondem à explicação abaixo.</figcaption></figure>
+<h3>Lendo o diagrama</h3><p>Leia da esquerda para a direita: as entradas chegam, são tratadas, o multiplexador escolhe o que faz a máquina avançar, e a máquina acende os LEDs.</p><ol class="arq-list"><li><span class="arq-n">1</span><div><strong>Divisor de clock</strong> <span class="arq-file">clk_div.vhd</span><p>A placa tem um clock de 100 milhões de pulsos por segundo, rápido demais para ver. O divisor conta 100 milhões de ciclos e solta um único pulso. É o “relógio de 1 segundo” do projeto.</p></div></li><li><span class="arq-n">2</span><div><strong>Debounce e borda</strong> <span class="arq-file">button_pulse.vhd</span><p>Um botão trepida ao ser apertado, e cada trepidação pareceria um aperto novo. O debounce espera o botão ficar estável por 10 ms, e o detector de borda gera um único pulso por aperto.</p></div></li><li><span class="arq-n">3</span><div><strong>Sincronizador</strong> <span class="arq-file">sync_2ff.vhd</span><p>O switch SW0 pode mudar a qualquer instante, inclusive no meio de uma borda do clock. Dois flip-flops em série dão tempo para o valor estabilizar antes de ser usado.</p></div></li><li><span class="arq-n">4</span><div><strong>Multiplexador 2:1</strong> <span class="arq-file">fsm_traffic.vhd</span><p>Escolhe qual pulso faz a máquina avançar. O SW0 entra pela base, como seleção: em 1, passa a entrada 1 (pulso de 1 s); em 0, passa a entrada 0 (pulso do botão). Em portas: tick = (run AND sec_tick) OR (NOT run AND step_pulse).</p></div></li><li><span class="arq-n">5</span><div><strong>Parte combinacional</strong> <span class="arq-file">traffic_fsm.vhd, comb_proc</span><p>Olha o estado atual e o tick. Decide qual será o próximo estado e quais LEDs acendem agora. Não tem memória: responde na hora.</p></div></li><li><span class="arq-n">6</span><div><strong>Parte síncrona</strong> <span class="arq-file">traffic_fsm.vhd, sync_proc</span><p>É a memória da máquina. Na borda do clock, guarda o próximo estado decidido pela parte combinacional. O reset força o estado SAFE na hora.</p></div></li><li><span class="arq-n">7</span><div><strong>LEDs</strong> <span class="arq-file">led(8:0)</span><p>As cores do estado atual saem em 9 LEDs, 3 por semáforo, na ordem verde, amarelo e vermelho.</p></div></li></ol><aside class="note"><strong>Resumo em uma frase.</strong> Os blocos 1 a 4 só decidem <em>quando</em> a máquina avança; os blocos 5 e 6 decidem <em>para onde</em> ela vai e o que acende.</aside>
+<h3>Diagrama de estados</h3>
+<figure class="fig diagram"><svg class="dia" viewBox="0 0 760 330" role="img" aria-label="Diagrama de estados: reset vai ao estado seguro, depois os seis estados em ciclo">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+<text x="40" y="62" font-size="12.5" fill="var(--ink)" class="mono">rst = 1</text>
+<path d="M92 58H138" fill="none" stroke="var(--red)" stroke-width="1.5" marker-end="url(#ar2)"/>
+<rect x="140" y="30" width="150" height="62" rx="31" fill="var(--paper)" stroke="var(--red)" stroke-width="2"/>
+<text x="215" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" class="mono">SAFE</text>
+<text x="215" y="66" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">Q0</text>
+<circle cx="197" cy="80" r="5" fill="#D33A2C"/><circle cx="215" cy="80" r="5" fill="#D33A2C"/><circle cx="233" cy="80" r="5" fill="#D33A2C"/>
+<text x="310" y="54" font-size="11.5" fill="var(--muted)">todos em vermelho</text>
+<text x="310" y="70" font-size="11.5" fill="var(--muted)">ao ligar ou no reset</text>
+<path d="M215 92V140H70V186" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#ar2)"/>
+<text x="140" y="134" font-size="11.5" fill="var(--muted)" class="mono">tick</text>
+<rect x="22" y="188" width="104" height="80" rx="40" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="74" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" class="mono">L1_GREEN</text>
+<text x="74" y="230" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">Q1</text>
+<circle cx="56" cy="250" r="5" fill="#2E8B57"/><circle cx="74" cy="250" r="5" fill="#D33A2C"/><circle cx="92" cy="250" r="5" fill="#D33A2C"/>
+<path d="M126 228H142" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#ar2)"/>
+<rect x="144" y="188" width="104" height="80" rx="40" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="196" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" class="mono">L1_YELLOW</text>
+<text x="196" y="230" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">Q2</text>
+<circle cx="178" cy="250" r="5" fill="#E0A020"/><circle cx="196" cy="250" r="5" fill="#D33A2C"/><circle cx="214" cy="250" r="5" fill="#D33A2C"/>
+<path d="M248 228H264" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#ar2)"/>
+<rect x="266" y="188" width="104" height="80" rx="40" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="318" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" class="mono">L2_GREEN</text>
+<text x="318" y="230" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">Q3</text>
+<circle cx="300" cy="250" r="5" fill="#D33A2C"/><circle cx="318" cy="250" r="5" fill="#2E8B57"/><circle cx="336" cy="250" r="5" fill="#D33A2C"/>
+<path d="M370 228H386" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#ar2)"/>
+<rect x="388" y="188" width="104" height="80" rx="40" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="440" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" class="mono">L2_YELLOW</text>
+<text x="440" y="230" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">Q4</text>
+<circle cx="422" cy="250" r="5" fill="#D33A2C"/><circle cx="440" cy="250" r="5" fill="#E0A020"/><circle cx="458" cy="250" r="5" fill="#D33A2C"/>
+<path d="M492 228H508" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#ar2)"/>
+<rect x="510" y="188" width="104" height="80" rx="40" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="562" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" class="mono">L3_GREEN</text>
+<text x="562" y="230" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">Q5</text>
+<circle cx="544" cy="250" r="5" fill="#D33A2C"/><circle cx="562" cy="250" r="5" fill="#D33A2C"/><circle cx="580" cy="250" r="5" fill="#2E8B57"/>
+<path d="M614 228H630" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#ar2)"/>
+<rect x="632" y="188" width="104" height="80" rx="40" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="684" y="212" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)" class="mono">L3_YELLOW</text>
+<text x="684" y="230" text-anchor="middle" font-size="11" fill="var(--muted)" class="mono">Q6</text>
+<circle cx="666" cy="250" r="5" fill="#D33A2C"/><circle cx="684" cy="250" r="5" fill="#D33A2C"/><circle cx="702" cy="250" r="5" fill="#E0A020"/>
+<path d="M684 268V300H74V270" fill="none" stroke="var(--line)" stroke-width="1.4" marker-end="url(#ar2)"/>
+<text x="380" y="318" text-anchor="middle" font-size="11.5" fill="var(--muted)">a cada tick (1 s) avança um estado; depois de L3_YELLOW volta para L1_GREEN</text>
+</svg><figcaption>Do reset, a máquina vai ao estado seguro e depois percorre os seis estados em ciclo, um estado por segundo. Os pontos mostram a cor dos semáforos 1, 2 e 3.</figcaption></figure>
+<h3>Tabela de estados</h3>
+<p>A coluna Q mostra a notação de autômatos equivalente, útil para o diagrama do vídeo.</p>
+<div class="tw"><table class=""><thead><tr><th scope="col">Estado</th><th scope="col">Q</th><th scope="col">Semáforo 1</th><th scope="col">Semáforo 2</th><th scope="col">Semáforo 3</th><th scope="col">Próximo (com tick)</th></tr></thead><tbody><tr><td><code>SAFE</code></td><td>Q0</td><td><span class="lc r">vermelho</span></td><td><span class="lc r">vermelho</span></td><td><span class="lc r">vermelho</span></td><td><code>L1_GREEN</code></td></tr><tr><td><code>L1_GREEN</code></td><td>Q1</td><td><span class="lc g">verde</span></td><td><span class="lc r">vermelho</span></td><td><span class="lc r">vermelho</span></td><td><code>L1_YELLOW</code></td></tr><tr><td><code>L1_YELLOW</code></td><td>Q2</td><td><span class="lc y">amarelo</span></td><td><span class="lc r">vermelho</span></td><td><span class="lc r">vermelho</span></td><td><code>L2_GREEN</code></td></tr><tr><td><code>L2_GREEN</code></td><td>Q3</td><td><span class="lc r">vermelho</span></td><td><span class="lc g">verde</span></td><td><span class="lc r">vermelho</span></td><td><code>L2_YELLOW</code></td></tr><tr><td><code>L2_YELLOW</code></td><td>Q4</td><td><span class="lc r">vermelho</span></td><td><span class="lc y">amarelo</span></td><td><span class="lc r">vermelho</span></td><td><code>L3_GREEN</code></td></tr><tr><td><code>L3_GREEN</code></td><td>Q5</td><td><span class="lc r">vermelho</span></td><td><span class="lc r">vermelho</span></td><td><span class="lc g">verde</span></td><td><code>L3_YELLOW</code></td></tr><tr><td><code>L3_YELLOW</code></td><td>Q6</td><td><span class="lc r">vermelho</span></td><td><span class="lc r">vermelho</span></td><td><span class="lc y">amarelo</span></td><td><code>L1_GREEN</code></td></tr></tbody></table></div>
+</section>
+
+<section><h2 id="decisoes"><span class="n">4</span>Decisões de projeto</h2>
+<p>Nove decisões definem o comportamento do circuito. O enunciado pede que as escolhas de projeto apareçam no vídeo.</p>
+<div class="tw"><table class=""><thead><tr><th scope="col">ID</th><th scope="col">Decisão</th><th scope="col">Justificativa</th></tr></thead><tbody><tr><td><span class="id">DEC-01</span></td><td>Condição de segurança: todos em vermelho ao ligar e no reset, por 1 s, antes do primeiro verde</td><td>Nenhuma via começa liberada sem aviso. É a escolha mais conservadora e fácil de explicar, e o enunciado diz que ela será avaliada.</td></tr><tr><td><span class="id">DEC-02</span></td><td>Máquina de Moore: as cores dependem só do estado</td><td>Cada estado tem uma combinação fixa de cores. As saídas não mudam no meio do segundo, e o diagrama fica igual à tabela de estados.</td></tr><tr><td><span class="id">DEC-03</span></td><td>Divisor gera um pulso <code>tick</code> e todo o circuito usa o mesmo clock de 100 MHz</td><td>Gerar um clock lento “de verdade” cria um segundo domínio de clock, o que a ferramenta desaconselha. O pulso de habilitação é a prática recomendada em FPGA.</td></tr><tr><td><span class="id">DEC-04</span></td><td>Reset assíncrono, prioritário, no botão</td><td>Volta ao estado seguro na hora, mesmo no meio de um segundo.</td></tr><tr><td><span class="id">DEC-05</span></td><td>Valores padrão no início do processo combinacional</td><td><code>next_state <= state</code> e todos em vermelho antes do <code>case</code>. Evita latch e garante que um caso esquecido acenda vermelho, nunca verde.</td></tr><tr><td><span class="id">DEC-06</span></td><td>LEDs internos distribuídos pela fileira: semáforo 1 em LD13 a LD15, semáforo 2 em LD7 a LD9 e semáforo 3 em LD0 a LD2</td><td>Os LEDs da placa têm uma cor só, então a posição indica a cor: em cada grupo, da esquerda para a direita, verde, amarelo e vermelho. Os semáforos ficam na ordem 1, 2, 3 da esquerda para a direita, com LEDs apagados entre eles. Assim tudo segue o sentido de leitura: a luz anda da esquerda para a direita dentro de cada semáforo e de um semáforo para o outro. Funciona sem montagem extra e sem risco de fio solto na demonstração. LEDs externos coloridos, pelo conector PMOD com resistor, ficam como melhoria opcional e devem ser justificados no vídeo.</td></tr><tr><td><span class="id">DEC-07</span></td><td>Divisor parametrizado com <code>generic DIV</code></td><td>Na placa, <code>DIV = 100_000_000</code>. Na simulação, <code>DIV = 5</code>, para testar 2 ciclos completos em menos de 1 µs.</td></tr><tr><td><span class="id">DEC-08</span></td><td>Run/Pause num switch (SW0), com sincronizador de 2 flip-flops</td><td>O switch fica na posição, então não precisa de debounce. O sincronizador evita metastabilidade, porque o switch muda sem relação com o clock.</td></tr><tr><td><span class="id">DEC-09</span></td><td>Passo a passo num botão (BTN1), com debounce de 10 ms e detector de borda</td><td>Um aperto dura milhões de ciclos e o contato trepida. O debounce filtra a trepidação e o detector de borda gera um único pulso por aperto. O passo só vale com o ciclo pausado, então o modo automático continua com 1 s por estado (REQ-07).</td></tr></tbody></table></div>
+</section>
+
+<section><h2 id="codigo"><span class="n">5</span>Código-fonte</h2>
+<p>São cinco arquivos, compilados nesta ordem: divisor de clock, sincronizador, tratamento do botão, máquina de estados e top-level. Identificadores e comentários estão em inglês, e todos os arquivos são comentados, como pede a entrega.</p>
+<figure class="code"><figcaption><span>clk_div.vhd</span><button type="button" class="copy" aria-label="Copiar clk_div.vhd">Copiar</button></figcaption><pre><code>-- clk_div.vhd
+-- Clock divider: generates a one-cycle &quot;tick&quot; pulse every DIV clock cycles.
+-- With a 100 MHz clock and DIV = 100_000_000, the tick occurs every 1 s.
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity clk_div is
+  generic (DIV : positive := 100_000_000);  -- clock cycles per tick
+  port (clk  : in  std_logic;
+        rst  : in  std_logic;
+        tick : out std_logic);
+end entity;
+
+architecture rtl of clk_div is
+  signal cnt : natural range 0 to DIV - 1 := 0;
+begin
+  process(clk, rst)
+  begin
+    if rst = &#x27;1&#x27; then
+      cnt  &lt;= 0;
+      tick &lt;= &#x27;0&#x27;;
+    elsif rising_edge(clk) then
+      if cnt = DIV - 1 then
+        cnt  &lt;= 0;
+        tick &lt;= &#x27;1&#x27;;  -- one second has elapsed
+      else
+        cnt  &lt;= cnt + 1;
+        tick &lt;= &#x27;0&#x27;;
+      end if;
+    end if;
+  end process;
+end architecture;</code></pre></figure>
+<figure class="code"><figcaption><span>sync_2ff.vhd</span><button type="button" class="copy" aria-label="Copiar sync_2ff.vhd">Copiar</button></figcaption><pre><code>-- sync_2ff.vhd
+-- Two flip-flop synchronizer for an asynchronous input (e.g. a switch).
+-- Reduces the risk of metastability before the signal is used by the logic.
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity sync_2ff is
+  port (clk   : in  std_logic;
+        rst   : in  std_logic;
+        d_in  : in  std_logic;
+        d_out : out std_logic);
+end entity;
+
+architecture rtl of sync_2ff is
+  signal ff : std_logic_vector(1 downto 0);
+begin
+  process(clk, rst)
+  begin
+    if rst = &#x27;1&#x27; then
+      ff &lt;= (others =&gt; &#x27;0&#x27;);
+    elsif rising_edge(clk) then
+      ff &lt;= ff(0) &amp; d_in;  -- shift the input through two flip-flops
+    end if;
+  end process;
+
+  d_out &lt;= ff(1);
+end architecture;</code></pre></figure>
+<figure class="code"><figcaption><span>button_pulse.vhd</span><button type="button" class="copy" aria-label="Copiar button_pulse.vhd">Copiar</button></figcaption><pre><code>-- button_pulse.vhd
+-- Turns a mechanical push button into a single one-cycle pulse per press:
+--   1. synchronizes the input (two flip-flops),
+--   2. debounces it (the level must stay stable for DB clock cycles),
+--   3. detects the rising edge of the debounced level.
+-- With a 100 MHz clock and DB = 1_000_000, the debounce time is 10 ms.
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity button_pulse is
+  generic (DB : positive := 1_000_000);  -- debounce time in clock cycles
+  port (clk   : in  std_logic;
+        rst   : in  std_logic;
+        btn   : in  std_logic;
+        pulse : out std_logic);
+end entity;
+
+architecture rtl of button_pulse is
+  signal sync   : std_logic_vector(1 downto 0);
+  signal stable : std_logic;                 -- debounced button level
+  signal prev   : std_logic;                 -- stable level one cycle ago
+  signal cnt    : natural range 0 to DB - 1;
+begin
+  process(clk, rst)
+  begin
+    if rst = &#x27;1&#x27; then
+      sync   &lt;= (others =&gt; &#x27;0&#x27;);
+      stable &lt;= &#x27;0&#x27;;
+      prev   &lt;= &#x27;0&#x27;;
+      cnt    &lt;= 0;
+    elsif rising_edge(clk) then
+      sync &lt;= sync(0) &amp; btn;
+      prev &lt;= stable;
+
+      if sync(1) /= stable then
+        -- input differs from the accepted level: count how long it stays so
+        if cnt = DB - 1 then
+          stable &lt;= sync(1);  -- stable long enough: accept the new level
+          cnt    &lt;= 0;
+        else
+          cnt &lt;= cnt + 1;
+        end if;
+      else
+        cnt &lt;= 0;             -- bounce detected: restart the count
+      end if;
+    end if;
+  end process;
+
+  -- rising edge of the debounced level: one pulse per press
+  pulse &lt;= stable and not prev;
+end architecture;</code></pre></figure>
+<figure class="code"><figcaption><span>traffic_fsm.vhd</span><button type="button" class="copy" aria-label="Copiar traffic_fsm.vhd">Copiar</button></figcaption><pre><code>-- traffic_fsm.vhd
+-- Moore state machine that controls three traffic lights.
+-- Each output has 3 bits: (2) red, (1) yellow, (0) green.
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity traffic_fsm is
+  port (clk    : in  std_logic;
+        rst    : in  std_logic;  -- asynchronous reset: goes to the safe state
+        tick   : in  std_logic;  -- 1 s pulse from the clock divider
+        light1 : out std_logic_vector(2 downto 0);
+        light2 : out std_logic_vector(2 downto 0);
+        light3 : out std_logic_vector(2 downto 0));
+end entity;
+
+architecture rtl of traffic_fsm is
+  -- SAFE:      all lights red (safe initialization)
+  -- Lx_GREEN:  light x green, the others red
+  -- Lx_YELLOW: light x yellow, the others red
+  type state_t is (SAFE,
+                   L1_GREEN, L1_YELLOW,
+                   L2_GREEN, L2_YELLOW,
+                   L3_GREEN, L3_YELLOW);
+  signal state, next_state : state_t;
+
+  constant RED    : std_logic_vector(2 downto 0) := &quot;100&quot;;
+  constant YELLOW : std_logic_vector(2 downto 0) := &quot;010&quot;;
+  constant GREEN  : std_logic_vector(2 downto 0) := &quot;001&quot;;
+begin
+
+  -- Synchronous part: stores the current state
+  sync_proc : process(clk, rst)
+  begin
+    if rst = &#x27;1&#x27; then
+      state &lt;= SAFE;
+    elsif rising_edge(clk) then
+      state &lt;= next_state;
+    end if;
+  end process;
+
+  -- Combinational part: next state and outputs
+  comb_proc : process(state, tick)
+  begin
+    -- default values: stay in the current state, all red (avoids latches)
+    next_state &lt;= state;
+    light1 &lt;= RED;
+    light2 &lt;= RED;
+    light3 &lt;= RED;
+
+    case state is
+      when SAFE =&gt;
+        if tick = &#x27;1&#x27; then next_state &lt;= L1_GREEN; end if;
+      when L1_GREEN =&gt;
+        light1 &lt;= GREEN;
+        if tick = &#x27;1&#x27; then next_state &lt;= L1_YELLOW; end if;
+      when L1_YELLOW =&gt;
+        light1 &lt;= YELLOW;
+        if tick = &#x27;1&#x27; then next_state &lt;= L2_GREEN; end if;
+      when L2_GREEN =&gt;
+        light2 &lt;= GREEN;
+        if tick = &#x27;1&#x27; then next_state &lt;= L2_YELLOW; end if;
+      when L2_YELLOW =&gt;
+        light2 &lt;= YELLOW;
+        if tick = &#x27;1&#x27; then next_state &lt;= L3_GREEN; end if;
+      when L3_GREEN =&gt;
+        light3 &lt;= GREEN;
+        if tick = &#x27;1&#x27; then next_state &lt;= L3_YELLOW; end if;
+      when L3_YELLOW =&gt;
+        light3 &lt;= YELLOW;
+        if tick = &#x27;1&#x27; then next_state &lt;= L1_GREEN; end if;
+    end case;
+  end process;
+
+end architecture;</code></pre></figure>
+<figure class="code"><figcaption><span>fsm_traffic.vhd (top-level)</span><button type="button" class="copy" aria-label="Copiar fsm_traffic.vhd (top-level)">Copiar</button></figcaption><pre><code>-- fsm_traffic.vhd (top level)
+-- Connects the clock divider, the input conditioning, the state machine and the LEDs.
+-- led(2:0) = light 1, led(5:3) = light 2, led(8:6) = light 3
+-- In each group: bit 0 green, bit 1 yellow, bit 2 red.
+--
+-- Controls:
+--   rst  (BTN0): asynchronous reset, goes to the safe state
+--   run  (SW0) : &#x27;1&#x27; = automatic, one state per second; &#x27;0&#x27; = paused
+--   step (BTN1): while paused, each press advances one state
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity fsm_traffic is
+  generic (DIV : positive := 100_000_000;  -- 1 s with a 100 MHz clock
+           DB  : positive := 1_000_000);   -- 10 ms button debounce
+  port (clk  : in  std_logic;
+        rst  : in  std_logic;
+        run  : in  std_logic;
+        step : in  std_logic;
+        led  : out std_logic_vector(8 downto 0));
+end entity;
+
+architecture structural of fsm_traffic is
+  signal sec_tick   : std_logic;  -- one pulse per second
+  signal step_pulse : std_logic;  -- one pulse per button press
+  signal run_sync   : std_logic;  -- synchronized run switch
+  signal fsm_tick   : std_logic;  -- event that advances the state machine
+  signal light1, light2, light3 : std_logic_vector(2 downto 0);
+begin
+  u_div : entity work.clk_div
+    generic map (DIV =&gt; DIV)
+    port map (clk =&gt; clk, rst =&gt; rst, tick =&gt; sec_tick);
+
+  u_run : entity work.sync_2ff
+    port map (clk =&gt; clk, rst =&gt; rst, d_in =&gt; run, d_out =&gt; run_sync);
+
+  u_step : entity work.button_pulse
+    generic map (DB =&gt; DB)
+    port map (clk =&gt; clk, rst =&gt; rst, btn =&gt; step, pulse =&gt; step_pulse);
+
+  -- tick selection: automatic every second, or one step per press while paused
+  fsm_tick &lt;= sec_tick when run_sync = &#x27;1&#x27; else step_pulse;
+
+  u_fsm : entity work.traffic_fsm
+    port map (clk =&gt; clk, rst =&gt; rst, tick =&gt; fsm_tick,
+              light1 =&gt; light1, light2 =&gt; light2, light3 =&gt; light3);
+
+  led &lt;= light3 &amp; light2 &amp; light1;
+end architecture;</code></pre></figure>
+</section>
+
+<section><h2 id="verificacao"><span class="n">6</span>Plano de verificação</h2>
+<p>O testbench é autoverificável e usa <code>DIV = 5</code> e <code>DB = 3</code>, então cada “segundo” vira 5 ciclos de clock e o debounce, 3 ciclos. As regras de segurança (T4 e T5) são conferidas em todos os ciclos, não só nos pontos de teste. Foi executado no GHDL em 01/12/2026 e passou em VHDL-93 e VHDL-2008.</p>
+<div class="tw"><table class=""><thead><tr><th scope="col">ID</th><th scope="col">Teste</th><th scope="col">Procedimento</th><th scope="col">Critério e resultado</th></tr></thead><tbody><tr><td><span class="id">T1</span></td><td>Reset</td><td>Mantém <code>rst = 1</code> por 3 ciclos</td><td>Todos em vermelho<select class="st" data-t="T1" aria-label="Status do teste T1"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T2</span></td><td>Estado seguro</td><td>Solta o reset e mede quanto tempo fica em vermelho</td><td>Pelo menos 1 s (DIV ciclos)<select class="st" data-t="T2" aria-label="Status do teste T2"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T3</span></td><td>Sequência</td><td>Percorre 2 ciclos completos</td><td>Os seis estados na ordem, nas duas voltas<select class="st" data-t="T3" aria-label="Status do teste T3"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T4</span></td><td>Exclusão</td><td>Confere em todo ciclo de clock</td><td>Nunca mais de um semáforo fora do vermelho<select class="st" data-t="T4" aria-label="Status do teste T4"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T5</span></td><td>Lâmpada única</td><td>Confere em todo ciclo de clock</td><td>Cada semáforo com exatamente uma cor acesa<select class="st" data-t="T5" aria-label="Status do teste T5"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T6</span></td><td>Tempo</td><td>Conta os ciclos de cada estado</td><td>Cada estado dura exatamente 1 s (DIV ciclos)<select class="st" data-t="T6" aria-label="Status do teste T6"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T7</span></td><td>Reset no meio</td><td>Aciona o reset durante <code>L2_YELLOW</code>, fora da borda do clock</td><td>Volta ao estado seguro na hora e depois segue para <code>L1_GREEN</code><select class="st" data-t="T7" aria-label="Status do teste T7"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T8</span></td><td>Pausa</td><td>Coloca <code>run = 0</code> e espera 4 “segundos”</td><td>O estado não muda<select class="st" data-t="T8" aria-label="Status do teste T8"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T9</span></td><td>Passo a passo</td><td>Pausado, aperta o botão 3 vezes, com trepidação ao apertar e ao soltar</td><td>Cada aperto muda o estado exatamente uma vez<select class="st" data-t="T9" aria-label="Status do teste T9"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr><tr><td><span class="id">T10</span></td><td>Retomada</td><td>Volta <code>run = 1</code></td><td>Retoma sozinho, com 1 s por estado<select class="st" data-t="T10" aria-label="Status do teste T10"><option value="aprovado" selected>Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select></td></tr></tbody></table></div>
+<p class="st-note" id="stnote" aria-live="polite">Carregando o status salvo.</p>
+<h3>Testes negativos</h3>
+<p>Quatro defeitos foram injetados de propósito para provar que o testbench detecta erros:</p>
+<div class="tw"><table class=""><thead><tr><th scope="col">Defeito injetado</th><th scope="col">Resultado</th></tr></thead><tbody><tr><td><code>L2_GREEN</code> acende <code>light1</code> em verde junto com <code>light2</code></td><td>54 falhas, detectadas em T3, T4 e T9</td></tr><tr><td>O estado <code>SAFE</code> é pulado e <code>L1_GREEN</code> vem no primeiro ciclo</td><td>1 falha, detectada em T2</td></tr><tr><td>O botão sem debounce: cada trepidação vira um passo</td><td>3 falhas, detectadas em T9</td></tr><tr><td>A pausa não funciona: o tick de 1 s passa mesmo com <code>run = 0</code></td><td>8 falhas, detectadas em T8, T9 e T10</td></tr></tbody></table></div>
+<p>Com o código correto, o resultado volta a zero falhas.</p>
+<figure class="code"><figcaption><span>tb_fsm_traffic.vhd</span><button type="button" class="copy" aria-label="Copiar tb_fsm_traffic.vhd">Copiar</button></figcaption><pre><code>-- tb_fsm_traffic.vhd
+-- Self-checking testbench. Uses small DIV and DB values to simulate quickly:
+-- each &quot;second&quot; becomes DIV clock cycles and the debounce time DB cycles.
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb_fsm_traffic is
+end entity;
+
+architecture sim of tb_fsm_traffic is
+  constant DIV : positive := 5;
+  constant DB  : positive := 3;
+  constant T   : time := 10 ns;  -- 100 MHz clock
+
+  signal clk  : std_logic := &#x27;0&#x27;;
+  signal rst  : std_logic := &#x27;1&#x27;;
+  signal run  : std_logic := &#x27;1&#x27;;
+  signal step : std_logic := &#x27;0&#x27;;
+  signal led  : std_logic_vector(8 downto 0);
+  signal done : boolean := false;
+
+  -- expected LED patterns: light3 &amp; light2 &amp; light1 (red, yellow, green)
+  constant ALL_RED : std_logic_vector(8 downto 0) := &quot;100100100&quot;;
+  type seq_t is array (0 to 5) of std_logic_vector(8 downto 0);
+  constant SEQ : seq_t := (&quot;100100001&quot;,   -- 0: L1_GREEN
+                           &quot;100100010&quot;,   -- 1: L1_YELLOW
+                           &quot;100001100&quot;,   -- 2: L2_GREEN
+                           &quot;100010100&quot;,   -- 3: L2_YELLOW
+                           &quot;001100100&quot;,   -- 4: L3_GREEN
+                           &quot;010100100&quot;);  -- 5: L3_YELLOW
+begin
+  dut : entity work.fsm_traffic
+    generic map (DIV =&gt; DIV, DB =&gt; DB)
+    port map (clk =&gt; clk, rst =&gt; rst, run =&gt; run, step =&gt; step, led =&gt; led);
+
+  clk &lt;= not clk after T / 2 when not done else &#x27;0&#x27;;
+
+  stim : process
+    variable errors : integer := 0;
+    variable cycles : integer;
+    variable prev   : std_logic_vector(8 downto 0);
+
+    procedure fail(msg : string) is
+    begin
+      report msg severity error;
+      errors := errors + 1;
+    end procedure;
+
+    -- T4 and T5: checked on every clock cycle
+    procedure check_invariants is
+      variable open_count : integer := 0;
+      variable l          : std_logic_vector(2 downto 0);
+      variable lit        : integer;
+    begin
+      for k in 0 to 2 loop
+        l := led(3 * k + 2 downto 3 * k);
+        lit := 0;
+        for b in 0 to 2 loop
+          if l(b) = &#x27;1&#x27; then lit := lit + 1; end if;
+        end loop;
+        if lit /= 1 then
+          fail(&quot;T5 single lamp: light &quot; &amp; integer&#x27;image(k + 1) &amp; &quot; has &quot; &amp; integer&#x27;image(lit) &amp; &quot; colors on&quot;);
+        end if;
+        if l /= &quot;100&quot; then open_count := open_count + 1; end if;
+      end loop;
+      if open_count &gt; 1 then
+        fail(&quot;T4 exclusion: &quot; &amp; integer&#x27;image(open_count) &amp; &quot; lights open at the same time&quot;);
+      end if;
+    end procedure;
+
+    procedure cycle is
+    begin
+      wait until rising_edge(clk);
+      wait for 1 ns;
+      check_invariants;
+    end procedure;
+
+    -- presses the step button with bounces on both edges
+    -- and counts how many times the LED pattern changed during the press
+    procedure press(changes : inout integer) is
+      procedure watch is
+      begin
+        prev := led;
+        cycle;
+        if led /= prev then changes := changes + 1; end if;
+      end procedure;
+    begin
+      changes := 0;
+      for b in 1 to 3 loop          -- bouncing on press
+        step &lt;= &#x27;1&#x27;; watch; step &lt;= &#x27;0&#x27;; watch;
+      end loop;
+      step &lt;= &#x27;1&#x27;;
+      for k in 1 to 4 * DB loop watch; end loop;   -- held down
+      for b in 1 to 3 loop          -- bouncing on release
+        step &lt;= &#x27;0&#x27;; watch; step &lt;= &#x27;1&#x27;; watch;
+      end loop;
+      step &lt;= &#x27;0&#x27;;
+      for k in 1 to 4 * DB loop watch; end loop;   -- released
+    end procedure;
+
+    -- waits for the LED pattern to change and counts how many cycles it lasted
+    procedure next_change(dur : inout integer) is
+    begin
+      prev := led;
+      dur := 0;
+      loop
+        cycle;
+        dur := dur + 1;
+        exit when led /= prev or dur &gt; 10 * DIV;
+      end loop;
+    end procedure;
+  begin
+    -- T1: while reset is active, all lights are red
+    for i in 1 to 3 loop
+      cycle;
+      if led /= ALL_RED then fail(&quot;T1 reset: LEDs not in the safe state&quot;); end if;
+    end loop;
+
+    -- T2: after reset is released, stays in the safe state for at least one &quot;second&quot;
+    rst &lt;= &#x27;0&#x27;;
+    next_change(cycles);
+    if cycles &lt; DIV then fail(&quot;T2 safe state: lasted only &quot; &amp; integer&#x27;image(cycles) &amp; &quot; cycles&quot;); end if;
+
+    -- T3 and T6: two full laps, in order, each state lasting DIV cycles
+    for lap in 1 to 2 loop
+      for i in 0 to 5 loop
+        if led /= SEQ(i) then
+          fail(&quot;T3 sequence: wrong state at step &quot; &amp; integer&#x27;image(i) &amp; &quot; on lap &quot; &amp; integer&#x27;image(lap));
+        end if;
+        next_change(cycles);
+        if cycles /= DIV then
+          fail(&quot;T6 timing: step &quot; &amp; integer&#x27;image(i) &amp; &quot; lasted &quot; &amp; integer&#x27;image(cycles) &amp; &quot; cycles&quot;);
+        end if;
+      end loop;
+    end loop;
+
+    -- T7: reset in the middle of the cycle (during L2_YELLOW) returns to the safe state at once
+    while led /= SEQ(3) loop cycle; end loop;
+    wait for 3 ns;
+    rst &lt;= &#x27;1&#x27;;
+    wait for 1 ns;  -- without waiting for a clock edge
+    if led /= ALL_RED then fail(&quot;T7 mid-cycle reset: did not return to the safe state&quot;); end if;
+    cycle;
+    rst &lt;= &#x27;0&#x27;;
+    next_change(cycles);
+    if led /= SEQ(0) then fail(&quot;T7 mid-cycle reset: L1_GREEN did not follow the safe state&quot;); end if;
+
+    -- T8: run = 0 pauses the machine
+    if led /= SEQ(0) then fail(&quot;T8 pause: expected L1_GREEN before pausing&quot;); end if;
+    run &lt;= &#x27;0&#x27;;
+    for k in 1 to 4 * DIV loop cycle; end loop;
+    if led /= SEQ(0) then fail(&quot;T8 pause: state changed while paused&quot;); end if;
+
+    -- T9: while paused, each press (with bounces) advances exactly one state
+    for i in 1 to 3 loop
+      press(cycles);
+      if cycles /= 1 then
+        fail(&quot;T9 step: press &quot; &amp; integer&#x27;image(i) &amp; &quot; changed the state &quot; &amp; integer&#x27;image(cycles) &amp; &quot; times&quot;);
+      end if;
+      if led /= SEQ(i) then
+        fail(&quot;T9 step: wrong state after press &quot; &amp; integer&#x27;image(i));
+      end if;
+    end loop;
+
+    -- T10: run = 1 resumes automatic mode, one state per second
+    run &lt;= &#x27;1&#x27;;
+    next_change(cycles);
+    if cycles &gt; DIV + 3 or led /= SEQ(4) then fail(&quot;T10 resume: did not resume automatically&quot;); end if;
+    next_change(cycles);
+    if cycles /= DIV or led /= SEQ(5) then fail(&quot;T10 resume: wrong timing after resuming&quot;); end if;
+
+    if errors = 0 then
+      report &quot;RESULT: all tests passed&quot; severity note;
+    else
+      report &quot;RESULT: &quot; &amp; integer&#x27;image(errors) &amp; &quot; failure(s)&quot; severity error;
+    end if;
+    done &lt;= true;
+    wait;
+  end process;
+end architecture;</code></pre></figure>
+<h3>Como rodar no Ubuntu</h3>
+<figure class="code"><figcaption><span>terminal</span><button type="button" class="copy" aria-label="Copiar terminal">Copiar</button></figcaption><pre><code>sudo apt install ghdl gtkwave
+ghdl -a clk_div.vhd sync_2ff.vhd button_pulse.vhd traffic_fsm.vhd fsm_traffic.vhd tb_fsm_traffic.vhd
+ghdl -e tb_fsm_traffic
+ghdl -r tb_fsm_traffic --wave=onda.ghw
+gtkwave onda.ghw</code></pre></figure>
+<p>A simulação termina sozinha em cerca de 2,3 µs.</p>
+</section>
+
+<section><h2 id="rastreabilidade"><span class="n">7</span>Matriz de rastreabilidade</h2>
+<p>Todos os 12 requisitos têm verificação definida: sete por teste e cinco por inspeção. Os testes na FPGA (F1 a F7) estão na seção 8.</p>
+<div class="tw"><table class=""><thead><tr><th scope="col">Requisito</th><th scope="col">Método</th><th scope="col">Simulação</th><th scope="col">FPGA</th></tr></thead><tbody><tr><td><span class="id">REQ-01</span> 3 semáforos</td><td>Teste</td><td>T3, T5</td><td>F2</td></tr><tr><td><span class="id">REQ-02</span> sequência de cores</td><td>Teste</td><td>T3</td><td>F2</td></tr><tr><td><span class="id">REQ-03</span> um aberto por vez</td><td>Teste</td><td>T4</td><td>F4</td></tr><tr><td><span class="id">REQ-04</span> condição de segurança</td><td>Teste</td><td>T1, T2, T7</td><td>F1, F5</td></tr><tr><td><span class="id">REQ-05</span> FSM centralizada</td><td>Inspeção</td><td>Código, seção 5</td><td><span class="na">Não se aplica</span></td></tr><tr><td><span class="id">REQ-06</span> estrutura da aula</td><td>Inspeção</td><td>Código, seção 5</td><td><span class="na">Não se aplica</span></td></tr><tr><td><span class="id">REQ-07</span> 1 s por estado</td><td>Teste</td><td>T6</td><td>F3</td></tr><tr><td><span class="id">REQ-08</span> funciona na FPGA</td><td>Teste</td><td><span class="na">Não se aplica</span></td><td>F1 a F5</td></tr><tr><td><span class="id">REQ-09</span> código comentado</td><td>Inspeção</td><td>Código, seção 5</td><td><span class="na">Não se aplica</span></td></tr><tr><td><span class="id">REQ-10</span> vídeo</td><td>Inspeção</td><td><span class="na">Não se aplica</span></td><td>Vídeo</td></tr><tr><td><span class="id">REQ-11</span> apresentação</td><td>Inspeção</td><td><span class="na">Não se aplica</span></td><td>04/12</td></tr><tr><td><span class="id">REQ-12</span> Run/Pause e passo</td><td>Teste</td><td>T8, T9, T10</td><td>F6, F7</td></tr></tbody></table></div>
+</section>
+
+<section><h2 id="fpga"><span class="n">8</span>Teste na FPGA</h2>
+<p>A Boolean Board tem LEDs e botões suficientes para o projeto, sem montagem extra.</p>
+<p>O <a href="#placa">mapa interativo da placa</a>, no início da página, mostra onde fica cada pino abaixo.</p>
+<h3>Mapeamento de sinais</h3>
+<div class="tw"><table class=""><thead><tr><th scope="col">Sinal</th><th scope="col">Periférico</th><th scope="col">Pino</th></tr></thead><tbody><tr><td><code>clk</code></td><td>Oscilador de 100 MHz</td><td><code>F14</code></td></tr><tr><td><code>rst</code></td><td>BTN0</td><td><code>J2</code></td></tr><tr><td><code>run</code></td><td>SW0</td><td><code>V2</code></td></tr><tr><td><code>step</code></td><td>BTN1</td><td><code>J5</code></td></tr><tr><td><code>led[0]</code></td><td>LD15: semáforo 1, verde</td><td><code>A4</code></td></tr><tr><td><code>led[1]</code></td><td>LD14: semáforo 1, amarelo</td><td><code>B4</code></td></tr><tr><td><code>led[2]</code></td><td>LD13: semáforo 1, vermelho</td><td><code>A3</code></td></tr><tr><td><code>led[3]</code></td><td>LD9: semáforo 2, verde</td><td><code>C3</code></td></tr><tr><td><code>led[4]</code></td><td>LD8: semáforo 2, amarelo</td><td><code>E6</code></td></tr><tr><td><code>led[5]</code></td><td>LD7: semáforo 2, vermelho</td><td><code>E5</code></td></tr><tr><td><code>led[6]</code></td><td>LD2: semáforo 3, verde</td><td><code>F1</code></td></tr><tr><td><code>led[7]</code></td><td>LD1: semáforo 3, amarelo</td><td><code>G2</code></td></tr><tr><td><code>led[8]</code></td><td>LD0: semáforo 3, vermelho</td><td><code>G1</code></td></tr></tbody></table></div>
+<p>Pinos de LD0 a LD7, BTN0, BTN1 e clock conferem com o material oficial da AMD para a Boolean Board. Confira SW0 (V2), LD8 (E6), LD9 (C3), LD13 (A3), LD14 (B4) e LD15 (A4) no manual antes do laboratório, e também se os botões são ativos em nível alto (R-03).</p>
+<figure class="code"><figcaption><span>constraints.xdc</span><button type="button" class="copy" aria-label="Copiar constraints.xdc">Copiar</button></figcaption><pre><code>## Clock 100 MHz (dedicated pin)
+set_property -dict { PACKAGE_PIN F14 IOSTANDARD LVCMOS33 } [get_ports clk]
+create_clock -period 10.000 -name sys_clk [get_ports clk]
+
+## Reset: BTN0
+set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 } [get_ports rst]
+
+## Run/Pause: SW0 | Single step: BTN1
+set_property -dict { PACKAGE_PIN V2 IOSTANDARD LVCMOS33 } [get_ports run]
+set_property -dict { PACKAGE_PIN J5 IOSTANDARD LVCMOS33 } [get_ports step]
+
+## LEDs spread across the row, light 1 on the left; LD3-LD6 and LD10-LD12 stay off
+## In each light, left to right on the board: green, yellow, red
+## Light 1: LD15 (green), LD14 (yellow), LD13 (red)
+set_property -dict { PACKAGE_PIN A4 IOSTANDARD LVCMOS33 } [get_ports {led[0]}]
+set_property -dict { PACKAGE_PIN B4 IOSTANDARD LVCMOS33 } [get_ports {led[1]}]
+set_property -dict { PACKAGE_PIN A3 IOSTANDARD LVCMOS33 } [get_ports {led[2]}]
+## Light 2: LD9 (green), LD8 (yellow), LD7 (red)
+set_property -dict { PACKAGE_PIN C3 IOSTANDARD LVCMOS33 } [get_ports {led[3]}]
+set_property -dict { PACKAGE_PIN E6 IOSTANDARD LVCMOS33 } [get_ports {led[4]}]
+set_property -dict { PACKAGE_PIN E5 IOSTANDARD LVCMOS33 } [get_ports {led[5]}]
+## Light 3: LD2 (green), LD1 (yellow), LD0 (red)
+set_property -dict { PACKAGE_PIN F1 IOSTANDARD LVCMOS33 } [get_ports {led[6]}]
+set_property -dict { PACKAGE_PIN G2 IOSTANDARD LVCMOS33 } [get_ports {led[7]}]
+set_property -dict { PACKAGE_PIN G1 IOSTANDARD LVCMOS33 } [get_ports {led[8]}]</code></pre></figure>
+<h3>Roteiro de testes no laboratório</h3>
+<p>Filme cada teste: os vídeos servem para a demonstração. As marcações ficam salvas neste navegador.</p>
+<ul class="checklist"><li><label><input type="checkbox" data-k="F1"><span class="ck"><span class="id">F1</span> <strong>Reset.</strong> Aperte e solte BTN0. Os três semáforos ficam em vermelho por cerca de 1 s.</span></label></li><li><label><input type="checkbox" data-k="F2"><span class="ck"><span class="id">F2</span> <strong>Sequência.</strong> Acompanhe um ciclo: semáforo 1 verde e amarelo, depois o 2, depois o 3, e volta ao 1.</span></label></li><li><label><input type="checkbox" data-k="F3"><span class="ck"><span class="id">F3</span> <strong>Tempo.</strong> Cronometre 2 ciclos completos (12 estados). Devem dar cerca de 12 s.</span></label></li><li><label><input type="checkbox" data-k="F4"><span class="ck"><span class="id">F4</span> <strong>Exclusão.</strong> Durante o ciclo, nunca há dois semáforos fora do vermelho.</span></label></li><li><label><input type="checkbox" data-k="F5"><span class="ck"><span class="id">F5</span> <strong>Reset no meio.</strong> Aperte BTN0 com o semáforo 2 verde. Tudo volta ao vermelho na hora.</span></label></li><li><label><input type="checkbox" data-k="F6"><span class="ck"><span class="id">F6</span> <strong>Pausa.</strong> Com o ciclo rodando, desligue o SW0. Os LEDs param no estado atual.</span></label></li><li><label><input type="checkbox" data-k="F7"><span class="ck"><span class="id">F7</span> <strong>Passo a passo.</strong> Com o SW0 desligado, aperte o BTN1 várias vezes. Cada aperto avança exatamente um estado.</span></label></li></ul>
+<p class="progress" aria-live="polite"><span id="done">0</span> de 7 testes concluídos</p>
+</section>
+
+<section><h2 id="cronograma"><span class="n">9</span>Cronograma e riscos</h2>
+<p>O prazo é curto: quatro dias até a apresentação. Tudo que pode ser feito em casa termina até quarta, para que o laboratório fique só para build, testes e gravação.</p>
+<figure class="fig diagram wide"><svg class="dia" viewBox="0 0 760 542" role="img" aria-label="Gantt de 1 a 4 de dezembro: estudos, desenvolvimento, laboratório e apresentação">
+<line x1="250.0" x2="250.0" y1="60" y2="528" stroke="var(--rule)"/>
+<text x="308.2" y="34" text-anchor="middle" font-size="11.5" fill="var(--muted)">ter</text>
+<text x="308.2" y="50" text-anchor="middle" font-size="11.5" fill="var(--ink)" class="mono">01/12</text>
+<line x1="366.5" x2="366.5" y1="60" y2="528" stroke="var(--rule)"/>
+<text x="424.8" y="34" text-anchor="middle" font-size="11.5" fill="var(--muted)">qua</text>
+<text x="424.8" y="50" text-anchor="middle" font-size="11.5" fill="var(--ink)" class="mono">02/12</text>
+<line x1="483.0" x2="483.0" y1="60" y2="528" stroke="var(--rule)"/>
+<text x="541.2" y="34" text-anchor="middle" font-size="11.5" fill="var(--muted)">qui</text>
+<text x="541.2" y="50" text-anchor="middle" font-size="11.5" fill="var(--ink)" class="mono">03/12</text>
+<line x1="599.5" x2="599.5" y1="60" y2="528" stroke="var(--rule)"/>
+<text x="657.8" y="34" text-anchor="middle" font-size="11.5" fill="var(--muted)">sex</text>
+<text x="657.8" y="50" text-anchor="middle" font-size="11.5" fill="var(--ink)" class="mono">04/12</text>
+<line x1="250" x2="716" y1="60" y2="60" stroke="var(--line)" stroke-width="1.4"/>
+<line x1="599.5" x2="599.5" y1="60" y2="528" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="605.5" y="76" font-size="11.5" fill="var(--red)">dia da apresentação</text>
+<text x="24" y="96" font-size="12" font-weight="700" fill="var(--ink)">Estudos (casa)</text>
+<text x="40" y="122" font-size="12.5" fill="var(--ink)">FSM e modelo da aula (1 a 6)</text>
+<rect x="254.0" y="110" width="108.5" height="16" rx="3" fill="var(--study-soft)" stroke="var(--study)" stroke-width="1.3"/>
+<text x="40" y="148" font-size="12.5" fill="var(--ink)">FPGA e constraints (7 a 9)</text>
+<rect x="370.5" y="136" width="108.5" height="16" rx="3" fill="var(--study-soft)" stroke="var(--study)" stroke-width="1.3"/>
+<text x="40" y="174" font-size="12.5" fill="var(--ink)">Perguntas e vídeo (10 a 12)</text>
+<rect x="487.0" y="162" width="108.5" height="16" rx="3" fill="var(--study-soft)" stroke="var(--study)" stroke-width="1.3"/>
+<text x="24" y="212" font-size="12" font-weight="700" fill="var(--ink)">Desenvolvimento (casa)</text>
+<text x="40" y="238" font-size="12.5" fill="var(--ink)">Adaptar ao modelo da aula</text>
+<rect x="254.0" y="226" width="108.5" height="16" rx="3" fill="var(--bar)" stroke="var(--line)" stroke-width="1.3"/>
+<text x="40" y="264" font-size="12.5" fill="var(--ink)">Código e testbench</text>
+<rect x="254.0" y="252" width="225.0" height="16" rx="3" fill="var(--bar)" stroke="var(--line)" stroke-width="1.3"/>
+<text x="40" y="290" font-size="12.5" fill="var(--ink)">Arquivo de pinos</text>
+<rect x="370.5" y="278" width="108.5" height="16" rx="3" fill="var(--bar)" stroke="var(--line)" stroke-width="1.3"/>
+<text x="40" y="316" font-size="12.5" fill="var(--ink)">Run/Pause e passo a passo</text>
+<rect x="254.0" y="304" width="108.5" height="16" rx="3" fill="var(--bar)" stroke="var(--line)" stroke-width="1.3"/>
+<text x="24" y="354" font-size="12" font-weight="700" fill="var(--ink)">FPGA (laboratório)</text>
+<text x="40" y="380" font-size="12.5" fill="var(--ink)">Build na FPGA</text>
+<rect x="487.0" y="368" width="108.5" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="40" y="406" font-size="12.5" fill="var(--ink)">Testes F1–F5 e filmagem</text>
+<rect x="487.0" y="394" width="108.5" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="24" y="444" font-size="12" font-weight="700" fill="var(--ink)">Apresentação</text>
+<text x="40" y="470" font-size="12.5" fill="var(--ink)">Gravar vídeo (até 10 min)</text>
+<rect x="487.0" y="458" width="108.5" height="16" rx="3" fill="var(--bar)" stroke="var(--line)" stroke-width="1.3"/>
+<text x="40" y="496" font-size="12.5" fill="var(--ink)" font-weight="700">Apresentação e entrega</text>
+<path d="M657.8 483l9 9l-9 9l-9 -9z" fill="var(--red)"/>
+</svg><figcaption>Gantt do projeto, de 01 a 04/12/2026. Em azul, as tarefas no laboratório. Em roxo, os estudos da seção 10. O dia de laboratório deve ser confirmado.</figcaption></figure>
+<h3>Riscos</h3>
+<div class="tw"><table class=""><thead><tr><th scope="col">ID</th><th scope="col">Risco</th><th scope="col">Mitigação</th></tr></thead><tbody><tr><td><span class="id">R-01</span></td><td>A estrutura da FSM não seguir exatamente o modelo da aula</td><td>Comparar com o exemplo da aula hoje e ajustar nomes e processos antes do lab. Só a forma muda; a lógica e os testes continuam valendo.</td></tr><tr><td><span class="id">R-02</span></td><td>Pouco tempo de laboratório antes de 04/12</td><td>Chegar com tudo simulado e o arquivo de pinos pronto. Filmar os testes no mesmo dia.</td></tr><tr><td><span class="id">R-03</span></td><td>Botão de reset ativo em nível baixo na placa</td><td>Conferir no manual. Se for, inverter: <code>rst_int <= not rst</code>.</td></tr><tr><td><span class="id">R-04</span></td><td>Vídeo passar de 10 minutos</td><td>Roteiro com tempo por parte (seção 10). Ensaiar uma vez antes de gravar.</td></tr><tr><td><span class="id">R-05</span></td><td>Integrantes não aparecerem no vídeo</td><td>Abrir o vídeo com os dois na câmera e aparecer de novo na demonstração.</td></tr><tr><td><span class="id">R-06</span></td><td>O professor considerar o modo passo a passo fora do pedido</td><td>Mostrar primeiro o modo automático com 1 s por estado. O extra é isolado: com o SW0 em 1, o circuito se comporta exatamente como o enunciado pede.</td></tr></tbody></table></div>
+</section>
+
+<section><h2 id="estudos"><span class="n">10</span>Estudos</h2>
+<p>Os estudos seguem o cronograma. Cada tópico tem uma prévia, a ligação com o trabalho e uma pergunta rápida para conferir. Marque o que já estudou: fica salvo neste navegador.</p>
+<h3>Antes de programar</h3><p class="sub">Terça, 01/12. Base para adaptar o código ao modelo da aula.</p><ol class="study">
+<li><div class="st-head"><label><input type="checkbox" data-s="e1"><span class="st-t">Máquina de estados (FSM)</span></label></div><p>Uma FSM tem um conjunto fixo de estados, e só está em um deles por vez. A cada evento, decide o próximo estado.</p><p class="work"><strong>No trabalho:</strong> O semáforo tem 7 estados: <code>SAFE</code> e seis estados nomeados pelo semáforo e pela cor, como <code>L1_GREEN</code>. O evento é o <code>tick</code> de 1 s.</p><details><summary>Por que são 6 estados de cor e não 3?</summary><p>Porque cada semáforo precisa de 2 estados próprios, verde e amarelo. O vermelho dele é quando outro semáforo está aberto.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e2"><span class="st-t">Moore ou Mealy</span></label></div><p>Na máquina de Moore, a saída depende só do estado. Na de Mealy, depende do estado e das entradas.</p><p class="work"><strong>No trabalho:</strong> Este projeto é Moore: as cores vêm só do <code>case state</code>.</p><details><summary>O que aconteceria com as cores numa Mealy que usasse o <code>tick</code>?</summary><p>As cores poderiam mudar por um único ciclo de clock quando o <code>tick</code> chega, um glitch visível em simulação.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e3"><span class="st-t">Dois processos: síncrono e combinacional</span></label></div><p>O processo síncrono só guarda o estado na borda do clock. O combinacional calcula o próximo estado e as saídas.</p><p class="work"><strong>No trabalho:</strong> É exatamente o que o enunciado exige (REQ-06). Compare com o exemplo da aula: o número de processos e os nomes dos sinais devem bater.</p><details><summary>Qual processo tem <code>rising_edge</code>?</summary><p>Só o síncrono. O combinacional não tem clock.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e4"><span class="st-t">Tipo enumerado</span></label></div><p>Em VHDL, <code>type state_t is (SAFE, L1_GREEN, ...)</code> cria nomes para os estados. A ferramenta escolhe a codificação em bits.</p><p class="work"><strong>No trabalho:</strong> Deixa o <code>case</code> legível e igual ao diagrama de estados.</p><details><summary>Quantos bits, no mínimo, para 7 estados?</summary><p>3 bits, porque 2³ = 8 ≥ 7.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e5"><span class="st-t">Latch e valores padrão</span></label></div><p>Se um sinal não recebe valor em algum caminho de um processo combinacional, a síntese cria um latch.</p><p class="work"><strong>No trabalho:</strong> As linhas antes do <code>case</code> dão valor padrão a tudo. É uma pergunta provável do professor.</p><details><summary>Por que o padrão das cores é vermelho e não apagado?</summary><p>Por segurança: se um caso for esquecido, o semáforo fica vermelho, nunca verde.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e6"><span class="st-t">Reset e condição de segurança</span></label></div><p>Reset leva a máquina a um estado conhecido. Assíncrono age na hora; síncrono só na borda do clock.</p><p class="work"><strong>No trabalho:</strong> O estado SAFE é a condição de segurança da DEC-01, e o enunciado diz que ela será avaliada.</p><details><summary>Por que o SAFE não faz parte do ciclo normal?</summary><p>Porque ele existe só para a inicialização. Depois de <code>L3_YELLOW</code>, a máquina volta para <code>L1_GREEN</code>.</p></details></li>
+</ol>
+<h3>Antes do laboratório</h3><p class="sub">Quarta, 02/12. Evita perder tempo de placa.</p><ol class="study">
+<li><div class="st-head"><label><input type="checkbox" data-s="e7"><span class="st-t">Divisor de clock e pulso de habilitação</span></label></div><p>Um contador conta os ciclos do clock de 100 MHz e gera um pulso de 1 ciclo a cada 100 milhões, ou seja, a cada 1 s.</p><p class="work"><strong>No trabalho:</strong> A FSM só avança quando <code>tick = 1</code>, mas continua no clock rápido.</p><details><summary>Quantos bits o contador precisa?</summary><p>27 bits, porque 2²⁷ ≈ 134 milhões ≥ 100 milhões.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e8"><span class="st-t">Constraints e clock no Vivado</span></label></div><p>O arquivo <code>.xdc</code> liga portas a pinos e informa a frequência do clock com <code>create_clock</code>.</p><p class="work"><strong>No trabalho:</strong> Diferente da RAM, aqui o clock vem do oscilador, num pino dedicado: não precisa de <code>CLOCK_DEDICATED_ROUTE</code>.</p><details><summary>Qual o período de um clock de 100 MHz?</summary><p>10 ns.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e13"><span class="st-t">Sincronizador e metastabilidade</span></label></div><p>Um switch muda a qualquer momento, sem relação com o clock. Se mudar bem na borda, o flip-flop pode ficar num valor indefinido por um instante. Dois flip-flops em série dão tempo para o sinal se estabilizar.</p><p class="work"><strong>No trabalho:</strong> É o bloco <code>sync_2ff</code>, usado no SW0 (DEC-08).</p><details><summary>Por que dois flip-flops e não um?</summary><p>Porque o primeiro pode ficar metaestável; o segundo só lê o valor um ciclo depois, quando ele já estabilizou.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e14"><span class="st-t">Debounce e detector de borda</span></label></div><p>O debounce só aceita um novo nível do botão depois que ele fica estável por um tempo (10 ms). O detector de borda compara o nível atual com o do ciclo anterior e gera um pulso só na subida.</p><p class="work"><strong>No trabalho:</strong> É o bloco <code>button_pulse</code>, usado no BTN1 (DEC-09).</p><details><summary>O que aconteceria sem o detector de borda?</summary><p>Enquanto o botão estivesse apertado, a máquina avançaria um estado por ciclo de clock, ou seja, 100 milhões por segundo.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e9"><span class="st-t">LEDs internos ou externos</span></label></div><p>LEDs internos já estão na placa. LEDs externos coloridos ficam mais realistas, mas precisam de protoboard e resistor de limitação de corrente.</p><p class="work"><strong>No trabalho:</strong> O enunciado pede para justificar essa escolha no vídeo (DEC-06).</p><details><summary>Para que serve o resistor no LED externo?</summary><p>Para limitar a corrente e não queimar o LED nem o pino da FPGA.</p></details></li>
+</ol>
+<h3>Antes do vídeo</h3><p class="sub">Quinta, 03/12. Para gravar e responder com segurança.</p><ol class="study">
+<li><div class="st-head"><label><input type="checkbox" data-s="e10"><span class="st-t">Explicar o diagrama de estados</span></label></div><p>Mostre os estados, o que acende em cada um e o que faz a máquina avançar. Comece pelo reset.</p><p class="work"><strong>No trabalho:</strong> É o primeiro item obrigatório do vídeo.</p><details><summary>Em uma frase: o que faz a máquina mudar de estado?</summary><p>O pulso <code>tick</code>, que chega a cada 1 s.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e11"><span class="st-t">Garantia de segurança</span></label></div><p>A segurança vem de duas coisas: cada estado abre no máximo um semáforo, e o padrão do código é vermelho.</p><p class="work"><strong>No trabalho:</strong> O teste T4 confere isso em todo ciclo de clock, e o teste negativo prova que ele detecta o erro.</p><details><summary>Como você sabe que nunca abrem dois semáforos?</summary><p>Pela tabela de estados, e porque o testbench verifica isso em todos os ciclos e acusa quando forçamos o erro.</p></details></li>
+<li><div class="st-head"><label><input type="checkbox" data-s="e12"><span class="st-t">Roteiro do vídeo (10 min)</span></label></div><p>Abertura com os dois (1 min), diagrama de estados (2 min), código (2 min), demonstração F1 a F5 (3 min), escolhas de projeto (1 min), fechamento (1 min).</p><p class="work"><strong>No trabalho:</strong> Cobre os três itens obrigatórios e a exigência de autoria.</p><details><summary>Qual parte mais pesa na nota?</summary><p>A demonstração na FPGA: a prototipação é obrigatória.</p></details></li>
+</ol>
+<p class="progress" aria-live="polite"><span id="sdone">0</span> de 14 tópicos estudados</p></section>
+<section><h2 id="glossario"><span class="n">11</span>Glossário</h2><p>Termos que você vai encontrar no material e nas ferramentas, e alguns para usar no vídeo. Os termos com exemplo trazem uma frase pronta.</p><label class="filter"><span>Buscar termo</span><input type="search" id="gq" placeholder="Ex.: Moore, latch, tick" autocomplete="off"></label><dl class="gloss"><div class="term" data-t="bitstream arquivo final que configura a fpga. no vivado, &lt;code&gt;.bit&lt;/code&gt;."><dt>Bitstream</dt><dd><p>Arquivo final que configura a FPGA. No Vivado, <code>.bit</code>.</p></dd></div><div class="term" data-t="bouncing trepidação do contato de um botão, que gera vários pulsos num aperto."><dt>Bouncing</dt><dd><p>Trepidação do contato de um botão, que gera vários pulsos num aperto.</p><p class="ex">Na apresentação: “No reset, o bouncing não importa: vários resets seguidos dão o mesmo estado seguro.”</p></dd></div><div class="term" data-t="case comando do vhdl que escolhe um trecho conforme o valor de um sinal. usado para descrever cada estado."><dt>Case</dt><dd><p>Comando do VHDL que escolhe um trecho conforme o valor de um sinal. Usado para descrever cada estado.</p></dd></div><div class="term" data-t="clock sinal que marca quando os elementos sequenciais mudam. aqui, 100 mhz."><dt>Clock</dt><dd><p>Sinal que marca quando os elementos sequenciais mudam. Aqui, 100 MHz.</p></dd></div><div class="term" data-t="combinacional lógica cuja saída depende só das entradas atuais, sem memória."><dt>Combinacional</dt><dd><p>Lógica cuja saída depende só das entradas atuais, sem memória.</p></dd></div><div class="term" data-t="condição de segurança estado em que o sistema não oferece risco. aqui, todos os semáforos em vermelho."><dt>Condição de segurança</dt><dd><p>Estado em que o sistema não oferece risco. Aqui, todos os semáforos em vermelho.</p><p class="ex">Na apresentação: “A inicialização é segura: nenhum semáforo começa verde.”</p></dd></div><div class="term" data-t="constraints arquivo com os pinos e o clock do projeto. no vivado, &lt;code&gt;.xdc&lt;/code&gt;."><dt>Constraints</dt><dd><p>Arquivo com os pinos e o clock do projeto. No Vivado, <code>.xdc</code>.</p></dd></div><div class="term" data-t="create_clock comando do &lt;code&gt;.xdc&lt;/code&gt; que informa o período do clock à ferramenta."><dt>create_clock</dt><dd><p>Comando do <code>.xdc</code> que informa o período do clock à ferramenta.</p></dd></div><div class="term" data-t="debounce filtro que só aceita um novo nível do botão depois que ele fica estável por um tempo."><dt>Debounce</dt><dd><p>Filtro que só aceita um novo nível do botão depois que ele fica estável por um tempo.</p><p class="ex">Na apresentação: “O debounce de 10 ms garante um passo por aperto.”</p></dd></div><div class="term" data-t="detector de borda circuito que gera um pulso de um ciclo quando um sinal passa de 0 para 1."><dt>Detector de borda</dt><dd><p>Circuito que gera um pulso de um ciclo quando um sinal passa de 0 para 1.</p></dd></div><div class="term" data-t="diagrama de estados desenho dos estados, das transições e do que cada estado produz."><dt>Diagrama de estados</dt><dd><p>Desenho dos estados, das transições e do que cada estado produz.</p></dd></div><div class="term" data-t="divisor de clock contador que gera um evento a cada n ciclos do clock."><dt>Divisor de clock</dt><dd><p>Contador que gera um evento a cada N ciclos do clock.</p><p class="ex">Na apresentação: “O divisor transforma 100 MHz num pulso por segundo.”</p></dd></div><div class="term" data-t="enable sinal que habilita uma ação. o &lt;code&gt;tick&lt;/code&gt; é o enable da máquina."><dt>Enable</dt><dd><p>Sinal que habilita uma ação. O <code>tick</code> é o enable da máquina.</p></dd></div><div class="term" data-t="estado situação em que a máquina está. define o que as saídas mostram."><dt>Estado</dt><dd><p>Situação em que a máquina está. Define o que as saídas mostram.</p></dd></div><div class="term" data-t="fsm finite state machine: máquina de estados finitos."><dt>FSM</dt><dd><p>Finite State Machine: máquina de estados finitos.</p></dd></div><div class="term" data-t="generic parâmetro de uma entity, definido na instanciação. usado para o &lt;code&gt;div&lt;/code&gt;."><dt>Generic</dt><dd><p>Parâmetro de uma entity, definido na instanciação. Usado para o <code>DIV</code>.</p></dd></div><div class="term" data-t="glitch pulso indesejado e curto numa saída, causado por mudanças em momentos diferentes."><dt>Glitch</dt><dd><p>Pulso indesejado e curto numa saída, causado por mudanças em momentos diferentes.</p></dd></div><div class="term" data-t="latch memória sensível a nível, criada sem querer quando falta atribuição num processo combinacional."><dt>Latch</dt><dd><p>Memória sensível a nível, criada sem querer quando falta atribuição num processo combinacional.</p><p class="ex">Na apresentação: “Os valores padrão no início do processo evitam latch.”</p></dd></div><div class="term" data-t="led externo led montado fora da placa, ligado por um conector como o pmod, com resistor."><dt>LED externo</dt><dd><p>LED montado fora da placa, ligado por um conector como o PMOD, com resistor.</p></dd></div><div class="term" data-t="metastabilidade estado indefinido de um flip-flop quando a entrada muda muito perto da borda do clock."><dt>Metastabilidade</dt><dd><p>Estado indefinido de um flip-flop quando a entrada muda muito perto da borda do clock.</p></dd></div><div class="term" data-t="máquina de mealy fsm cujas saídas dependem do estado e das entradas."><dt>Máquina de Mealy</dt><dd><p>FSM cujas saídas dependem do estado e das entradas.</p></dd></div><div class="term" data-t="máquina de moore fsm cujas saídas dependem só do estado."><dt>Máquina de Moore</dt><dd><p>FSM cujas saídas dependem só do estado.</p><p class="ex">Na apresentação: “A máquina é de Moore: cada estado tem uma combinação fixa de cores.”</p></dd></div><div class="term" data-t="notação q forma de numerar estados vinda da teoria de autômatos: q0, q1, q2... equivale aos nomes descritivos do código."><dt>Notação Q</dt><dd><p>Forma de numerar estados vinda da teoria de autômatos: Q0, Q1, Q2... Equivale aos nomes descritivos do código.</p><p class="ex">Na apresentação: “Os estados do código correspondem a Q0 a Q6 no diagrama.”</p></dd></div><div class="term" data-t="parte síncrona processo que guarda o estado na borda do clock."><dt>Parte síncrona</dt><dd><p>Processo que guarda o estado na borda do clock.</p></dd></div><div class="term" data-t="passo a passo modo em que a máquina avança um estado por comando manual. em inglês, single step."><dt>Passo a passo</dt><dd><p>Modo em que a máquina avança um estado por comando manual. Em inglês, single step.</p></dd></div><div class="term" data-t="pino (package pin) nome da posição física de um terminal no encapsulamento do chip, como f14 ou j2. é o que vai no arquivo &lt;code&gt;.xdc&lt;/code&gt;."><dt>Pino (package pin)</dt><dd><p>Nome da posição física de um terminal no encapsulamento do chip, como F14 ou J2. É o que vai no arquivo <code>.xdc</code>.</p></dd></div><div class="term" data-t="pmod conector padrão de expansão em placas fpga, usado para ligar periféricos."><dt>PMOD</dt><dd><p>Conector padrão de expansão em placas FPGA, usado para ligar periféricos.</p></dd></div><div class="term" data-t="próximo estado estado calculado pela parte combinacional, que entra no registro na próxima borda."><dt>Próximo estado</dt><dd><p>Estado calculado pela parte combinacional, que entra no registro na próxima borda.</p></dd></div><div class="term" data-t="reset assíncrono reset que age na hora, sem esperar o clock."><dt>Reset assíncrono</dt><dd><p>Reset que age na hora, sem esperar o clock.</p></dd></div><div class="term" data-t="resistor limitador resistor em série com o led que limita a corrente."><dt>Resistor limitador</dt><dd><p>Resistor em série com o LED que limita a corrente.</p></dd></div><div class="term" data-t="run/pause controle que liga ou pausa a execução automática. também chamado de run/hold."><dt>Run/Pause</dt><dd><p>Controle que liga ou pausa a execução automática. Também chamado de run/hold.</p><p class="ex">Na apresentação: “Com o SW0 desligado, o ciclo pausa e o BTN1 avança um estado por vez.”</p></dd></div><div class="term" data-t="sincronizador dois flip-flops em série que trazem um sinal externo para o domínio do clock com segurança."><dt>Sincronizador</dt><dd><p>Dois flip-flops em série que trazem um sinal externo para o domínio do clock com segurança.</p></dd></div><div class="term" data-t="síntese conversão do vhdl em portas e flip-flops reais."><dt>Síntese</dt><dd><p>Conversão do VHDL em portas e flip-flops reais.</p></dd></div><div class="term" data-t="testbench código de simulação que gera estímulos e confere as respostas. não vira hardware."><dt>Testbench</dt><dd><p>Código de simulação que gera estímulos e confere as respostas. Não vira hardware.</p></dd></div><div class="term" data-t="teste negativo teste com defeito proposital, para provar que a verificação detecta erros."><dt>Teste negativo</dt><dd><p>Teste com defeito proposital, para provar que a verificação detecta erros.</p></dd></div><div class="term" data-t="tick pulso de 1 ciclo de clock gerado pelo divisor a cada 1 s."><dt>Tick</dt><dd><p>Pulso de 1 ciclo de clock gerado pelo divisor a cada 1 s.</p></dd></div><div class="term" data-t="tipo enumerado tipo do vhdl com uma lista de nomes, como os estados da máquina."><dt>Tipo enumerado</dt><dd><p>Tipo do VHDL com uma lista de nomes, como os estados da máquina.</p></dd></div><div class="term" data-t="transição passagem de um estado para outro, disparada por uma condição."><dt>Transição</dt><dd><p>Passagem de um estado para outro, disparada por uma condição.</p></dd></div></dl><p id="gnone" class="na" hidden>Nenhum termo encontrado. Tente outra palavra.</p></section>
+</main>
+</div>
+<footer><p>FSM-TRAFFIC-DPV-001, revisão A, 01/12/2026.</p></footer>
+
+<script>(function(){
+  // Copiar código
+  document.querySelectorAll('.code').forEach(function(fig){
+    var btn = fig.querySelector('.copy');
+    btn.addEventListener('click', function(){
+      var text = fig.querySelector('pre').innerText;
+      var ok = function(){ btn.textContent = 'Copiado'; btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = 'Copiar'; btn.classList.remove('done'); }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, function(){ fallback(text); ok(); });
+      } else { fallback(text); ok(); }
+    });
+  });
+  function fallback(t){
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch(e) {} document.body.removeChild(ta);
+  }
+
+  // Checklist salvo neste navegador
+  var KEY = 'fsm-traffic-checklist';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { state = {}; }
+  var boxes = document.querySelectorAll('.checklist input');
+  var done = document.getElementById('done');
+  function update(){ var n = 0; boxes.forEach(function(b){ if (b.checked) n++; }); done.textContent = n; }
+  boxes.forEach(function(b){
+    b.checked = !!state[b.dataset.k];
+    b.addEventListener('change', function(){
+      state[b.dataset.k] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+      update();
+    });
+  });
+  update();
+
+  // Estudos salvos neste navegador
+  var SKEY = 'fsm-traffic-estudos', sst = {};
+  try { sst = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch(e) { sst = {}; }
+  var sboxes = document.querySelectorAll('[data-s]'), sdone = document.getElementById('sdone');
+  function supdate(){ var n = 0; sboxes.forEach(function(b){ if (b.checked) n++; }); if (sdone) sdone.textContent = n; }
+  sboxes.forEach(function(b){
+    b.checked = !!sst[b.dataset.s];
+    b.addEventListener('change', function(){
+      sst[b.dataset.s] = b.checked;
+      try { localStorage.setItem(SKEY, JSON.stringify(sst)); } catch(e) {}
+      supdate();
+    });
+  });
+  supdate();
+
+  // Busca no glossário
+  var gq = document.getElementById('gq'), terms = document.querySelectorAll('.term'), gnone = document.getElementById('gnone');
+  if (gq) gq.addEventListener('input', function(){
+    var q = gq.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var shown = 0;
+    terms.forEach(function(t){
+      var txt = t.dataset.t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      var ok = !q || txt.indexOf(q) !== -1;
+      t.hidden = !ok; if (ok) shown++;
+    });
+    gnone.hidden = shown !== 0;
+  });
+
+  // Status dos testes (compartilhado pelo db quando disponível)
+  (async function(){
+    var sels = Array.prototype.slice.call(document.querySelectorAll('select.st'));
+    var cov = document.getElementById('cov'), note = document.getElementById('stnote');
+    if (!sels.length) return;
+    function current(){ var o = {}; sels.forEach(function(x){ o[x.dataset.t] = x.value; }); return o; }
+    function paint(){
+      var n = 0;
+      sels.forEach(function(s){ s.dataset.v = s.value; if (s.value === 'aprovado') n++; });
+      cov.textContent = n + ' de ' + sels.length + ' testes aprovados';
+      cov.parentNode.classList.toggle('ok', n === sels.length);
+      cov.parentNode.classList.toggle('warn', n < sels.length);
+    }
+    function apply(obj){
+      sels.forEach(function(s){ var v = obj && obj[s.dataset.t]; if (v === 'aprovado' || v === 'reprovado' || v === 'pendente') s.value = v; });
+      paint();
+    }
+    paint();
+    var LKEY = 'fsm-traffic-status';
+    function local(){
+      try { apply(JSON.parse(localStorage.getItem(LKEY) || '{}')); } catch(e) {}
+      sels.forEach(function(s){ s.addEventListener('change', function(){ paint(); try { localStorage.setItem(LKEY, JSON.stringify(current())); } catch(e) {} }); });
+      note.textContent = 'As alterações ficam salvas só neste navegador.';
+    }
+    var db = null, user = null;
+    try { db = (window.claude && window.claude.use) ? await window.claude.use('db') : null; } catch(e) { db = null; }
+    if (!db) { local(); return; }
+    try { user = await window.claude.use('user'); } catch(e) { user = null; }
+    var canEdit = null;
+    try { canEdit = user ? await user.canEdit() : null; } catch(e) { canEdit = null; }
+    var ref = db.doc('verificacao/status');
+    ref.onSnapshot(function(snap){ if (snap.exists) apply(snap.data()); }, function(){});
+    if (canEdit === false) {
+      sels.forEach(function(s){ s.disabled = true; });
+      note.textContent = 'Status definido pelo autor. A página atualiza sozinha quando ele muda.';
+      return;
+    }
+    note.textContent = 'Você pode alterar o status. Quem abrir o link vê a mudança na hora.';
+    var chain = Promise.resolve();
+    sels.forEach(function(s){
+      s.addEventListener('change', function(){
+        paint();
+        var data = current();
+        chain = chain.then(function(){ return ref.set(data); }).catch(function(e){
+          if (e && e.code === 'invalid_argument') {
+            sels.forEach(function(x){ x.disabled = true; });
+            note.textContent = 'Você não tem permissão para alterar o status.';
+          } else {
+            note.textContent = 'Não foi possível salvar agora. Tente de novo em instantes.';
+          }
+        });
+      });
+    });
+  })();
+
+
+  // Simulação compartilhada: animação dos semáforos e mapa da placa
+  (function(){
+    var ST = [["SAFE", "todos em vermelho (estado seguro)", ["r", "r", "r"]], ["L1_GREEN", "semáforo 1 verde", ["g", "r", "r"]], ["L1_YELLOW", "semáforo 1 amarelo", ["y", "r", "r"]], ["L2_GREEN", "semáforo 2 verde", ["r", "g", "r"]], ["L2_YELLOW", "semáforo 2 amarelo", ["r", "y", "r"]], ["L3_GREEN", "semáforo 3 verde", ["r", "r", "g"]], ["L3_YELLOW", "semáforo 3 amarelo", ["r", "r", "y"]]];
+    var LD = {1:{g:15,y:14,r:13}, 2:{g:9,y:8,r:7}, 3:{g:2,y:1,r:0}};
+    var i = 0, run = false, t = null;
+    var leds = {}; document.querySelectorAll('.board .led').forEach(function(r){ leds[r.dataset.led] = r; });
+    function render(){
+      var s = ST[i];
+      document.querySelectorAll('.tl-lamp').forEach(function(e){ e.classList.toggle('on', s[2][+e.dataset.l - 1] === e.dataset.c); });
+      var d = document.getElementById('tl-desc'); if (d) d.innerHTML = '<code>' + s[0] + '</code>: ' + s[1];
+      document.querySelectorAll('.tl-pill').forEach(function(p){ p.classList.toggle('on', +p.dataset.k === i); });
+      var on = {}; for (var k = 1; k <= 3; k++) on[LD[k][s[2][k - 1]]] = true;
+      Object.keys(leds).forEach(function(n){ leds[n].setAttribute('fill-opacity', on[n] ? '1' : '0.15'); });
+      document.querySelectorAll('.sw0-knob').forEach(function(kn){ kn.setAttribute('y', run ? '379' : '391'); });
+      document.querySelectorAll('.sim-run').forEach(function(b){ b.textContent = run ? 'Pausar (SW0)' : 'Run (SW0)'; b.setAttribute('aria-pressed', run ? 'true' : 'false'); });
+      document.querySelectorAll('.sim-step').forEach(function(b){ b.disabled = run; b.title = run ? 'O passo só funciona com o ciclo pausado' : ''; });
+      document.querySelectorAll('.sim-mode').forEach(function(m){ m.textContent = run ? 'Rodando: um estado por segundo' : 'Pausado: avance com o passo'; });
+    }
+    function step(){ i = i >= 6 ? 1 : i + 1; render(); }
+    function restart(){ if (t) { clearInterval(t); t = null; } if (run) t = setInterval(step, 1000); }
+    function setRun(v){ run = v; restart(); render(); }
+    function reset(){ i = 0; restart(); render(); }
+    function manual(){ if (!run) step(); }
+    function bind(sel, fn){
+      document.querySelectorAll(sel).forEach(function(el){
+        el.addEventListener('click', fn);
+        if (el.tagName !== 'BUTTON') el.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+      });
+    }
+    bind('.sim-run, .board .sw-run', function(){ setRun(!run); });
+    bind('.sim-step, .board .btn-step', manual);
+    bind('.sim-rst, .board .btn-rst', reset);
+    render();
+  })();
+
+  // Diagrama de arquitetura: destaca o caminho de cada modo
+  (function(){
+    var svg = document.querySelector('svg.arq'); if (!svg) return;
+    var desc = document.querySelector('.arq-desc'), D = {"all": "Visão geral: cada número é explicado logo abaixo do desenho.", "auto": "Modo automático (SW0 = 1): o divisor gera um pulso por segundo (1), o multiplexador escolhe a entrada 1 (4) e a máquina avança um estado a cada segundo (5, 6, 7).", "step": "Passo a passo (SW0 = 0): cada aperto no BTN1 vira um único pulso (2), o multiplexador escolhe a entrada 0 (4) e a máquina avança um estado por aperto (5, 6, 7).", "rst": "Reset (BTN0): o sinal vai direto para a parte síncrona (6), que volta ao estado SAFE na hora, sem esperar o clock. Todos os semáforos ficam vermelhos (7)."};
+    var btns = document.querySelectorAll('.arq-btn');
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        var k = b.dataset.show;
+        btns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        svg.classList.toggle('focus', k !== 'all');
+        svg.querySelectorAll('g[data-p]').forEach(function(gr){ gr.classList.toggle('on', gr.dataset.p.split(' ').indexOf(k) !== -1); });
+        desc.textContent = D[k];
+      });
+    });
+  })();
+
+  // Sumário: rolagem e seção ativa
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  links.forEach(function(a){
+    a.addEventListener('click', function(ev){
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (!el) return;
+      ev.preventDefault();
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    var heads = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          links.forEach(function(l){ l.classList.toggle('on', l.getAttribute('href') === '#' + en.target.id); });
+        }
+      });
+    }, {rootMargin: '0px 0px -70% 0px'});
+    heads.forEach(function(h){ if (h) io.observe(h); });
+  }
+
+  // Abrir na seção indicada no link (#escopo, #codigo, ...)
+  var h = (location.hash || '').slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
+</body>
+</html>
+</body></html>
